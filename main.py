@@ -4,6 +4,7 @@ pygame.init()
 screen = pygame.display.set_mode((1920, 1080))
 pygame.display.set_caption('Project A: Secret of the Names')
 clock = pygame.time.Clock()
+game_running = True
 
 
 title = pygame.font.Font('font/Pixeltype.ttf', 50)
@@ -15,6 +16,7 @@ sky = pygame.transform.scale(sky, (1920, 850))
 player_surface = pygame.image.load('images/Character/tile023.png').convert_alpha()
 player_surface = pygame.transform.scale(player_surface, (128, 128))
 player_rect = player_surface.get_rect(bottomleft = (1000, 850))
+player_gravity = -20
 
 ground_surface = pygame.Surface((1920,230))
 ground_rect = ground_surface.get_rect(bottomleft = (0, 1080))
@@ -22,30 +24,43 @@ ground_surface.fill('Green')
 
 while True:
     for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            exit()
         if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_a:
-                player_rect.x -= 10
-            if event.key == pygame.K_s:
-                player_rect.y += 10
-            if event.key == pygame.K_d:
-                player_rect.x += 10
-            if event.key == pygame.K_w:
-                player_rect.y -= 10
+            if event.key == pygame.K_ESCAPE:
+                game_running = True
 
-    player_rect.x += 4
+    while game_running:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                exit()
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_a:
+                    player_rect.x -= 10
+                if event.key == pygame.K_s:
+                    player_rect.y += 10
+                if event.key == pygame.K_d:
+                    player_rect.x += 10
+                if event.key == pygame.K_w:
+                    player_gravity = -20
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    game_running = False
 
 
-    player_rect.x += 0
-    screen.blit(sky, (0,0))
-    screen.blit(player_surface, player_rect)
-    screen.blit(ground_surface, ground_rect)
-    screen.blit(title_surface, (300, 50))
 
-    if player_rect.colliderect(ground_rect):
-        print('collision')
+        player_rect.x += 3
+        player_gravity += 1
+        player_rect.y += player_gravity
 
-    pygame.display.update()
-    clock.tick(60)
+        if player_rect.x >= 1920:
+            player_rect.x = -100
+        screen.blit(sky, (0,0))
+        screen.blit(player_surface, player_rect)
+        screen.blit(ground_surface, ground_rect)
+        screen.blit(title_surface, (300, 50))
+
+        if player_rect.colliderect(ground_rect):
+            print('collision')
+
+        pygame.display.update()
+        clock.tick(60)
