@@ -27,6 +27,9 @@ while True:
         if event.type == pygame.KEYDOWN:
             if event.key == pygame.K_ESCAPE:
                 game_running = True
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            exit()
 
     while game_running:
         for event in pygame.event.get():
