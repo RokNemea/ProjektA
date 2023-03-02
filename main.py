@@ -1,34 +1,51 @@
 import pygame
-from sys import exit
 
 pygame.init()
-screen = pygame.display.set_mode((800, 800))
+screen = pygame.display.set_mode((1920, 1080))
 pygame.display.set_caption('Project A: Secret of the Names')
 clock = pygame.time.Clock()
+
+
 title = pygame.font.Font('font/Pixeltype.ttf', 50)
-
-pos = (0,0)
-
 title_surface = title.render('Project A: Secret of the Names', False, 'Red')
-test_surface = pygame.Surface((100,200))
-sky = pygame.image.load('images/sky.png')
-sky = pygame.transform.scale(sky, (800, 550))
-ground = pygame.image.load('images/ground.png')
-ground = pygame.transform.scale(ground, (800, 700))
 
+sky = pygame.image.load('images/sky.png').convert_alpha()
+sky = pygame.transform.scale(sky, (1920, 850))
 
-test_surface.fill('Red')
+player_surface = pygame.image.load('images/Character/tile023.png').convert_alpha()
+player_surface = pygame.transform.scale(player_surface, (128, 128))
+player_rect = player_surface.get_rect(bottomleft = (1000, 850))
+
+ground_surface = pygame.Surface((1920,230))
+ground_rect = ground_surface.get_rect(bottomleft = (0, 1080))
+ground_surface.fill('Green')
 
 while True:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             pygame.quit()
             exit()
+        if event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_a:
+                player_rect.x -= 10
+            if event.key == pygame.K_s:
+                player_rect.y += 10
+            if event.key == pygame.K_d:
+                player_rect.x += 10
+            if event.key == pygame.K_w:
+                player_rect.y -= 10
 
-    screen.blit(test_surface, (pos))
+    player_rect.x += 4
+
+
+    player_rect.x += 0
     screen.blit(sky, (0,0))
-    screen.blit(ground,(0,0))
-    screen.blit(title_surface, (300,50))
+    screen.blit(player_surface, player_rect)
+    screen.blit(ground_surface, ground_rect)
+    screen.blit(title_surface, (300, 50))
+
+    if player_rect.colliderect(ground_rect):
+        print('collision')
 
     pygame.display.update()
     clock.tick(60)
