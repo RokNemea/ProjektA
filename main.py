@@ -1,4 +1,6 @@
 import pygame
+from System.Load_Screen import pause_screen
+
 
 def player_animation(clk, walking_array, jumping_array):
     global player_surface, player_index
@@ -10,13 +12,12 @@ def player_animation(clk, walking_array, jumping_array):
         player_surface = player_walk[int(player_index)]
 
 
-
-
-
 pygame.init()
 screen = pygame.display.set_mode((1920, 1080))
 pygame.display.set_caption('Project A: Secret of the Names')
 clock = pygame.time.Clock()
+game_running = True
+player_gravity = -20
 
 
 title = pygame.font.Font('font/Pixeltype.ttf', 50)
@@ -52,13 +53,8 @@ ground_surface = pygame.transform.scale(ground_surface, (1920, 230))
 ground_rect = ground_surface.get_rect(bottomleft = (0, 1080))
 
 while True:
-    for event in pygame.event.get():
-        if event.type == pygame.KEYDOWN:
-            if event.key == pygame.K_ESCAPE:
-                game_running = True
-        if event.type == pygame.QUIT:
-            pygame.quit()
-            exit()
+
+    pause_screen()
 
     while game_running:
         for event in pygame.event.get():
@@ -78,10 +74,13 @@ while True:
                 if event.key == pygame.K_ESCAPE:
                     game_running = False
 
-        player_rect.x += 3
+        player_rect.x += 4
         player_gravity += 1
         player_rect.y += player_gravity
 
+        if player_rect.bottom >= 230:
+            player_rect.y = 230
+            player_gravity = 0
         if player_rect.x >= 1920:
             player_rect.x = -100
         screen.blit(sky, (0,0))
