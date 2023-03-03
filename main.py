@@ -1,6 +1,6 @@
 import pygame
 from System.Load_Screen import pause_screen
-from Entities.Player import Player
+from projectA.Entities.Player import Player
 
 pygame.init()
 screen = pygame.display.set_mode((1920, 1080))
@@ -15,11 +15,11 @@ sky = pygame.image.load('images/sky.png').convert_alpha()
 sky = pygame.transform.scale(sky, (1920, 850))
 
 player = pygame.sprite.GroupSingle()
-player.add(Player())
+player.add(Player(1))
 
 ground_surface = pygame.image.load('images/ground.png').convert_alpha()
-ground_surface = pygame.transform.smoothscale(ground_surface, (1920, 230))
-ground_rect = ground_surface.get_rect(bottomleft=(0, 850))
+ground_surface = pygame.transform.scale(ground_surface, (1520, 380))
+ground_rect = ground_surface.get_rect(bottomleft=(0, 1080))
 
 while True:
     pause_screen()
