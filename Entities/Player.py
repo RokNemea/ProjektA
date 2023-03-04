@@ -19,6 +19,8 @@ class Player(pygame.sprite.Sprite):
         self.airbound = False
         self.last_direction_right = True
         self.can_move_airbound = True
+        self.hpMax = 100
+        self.hp = self.hpMax
 
         player_walk1 = pygame.image.load(f'images/Character{number}/walk1.png').convert_alpha()
         player_walk1 = pygame.transform.scale(player_walk1, (self.width, self.height))
@@ -88,16 +90,18 @@ class Player(pygame.sprite.Sprite):
         if not (keys[pygame.K_a] and keys[pygame.K_d]) and (not self.airbound or self.can_move_airbound):
             # accelerate right
             if keys[pygame.K_d]:
+                if self.hp > 0:
+                    self.hp -= 1
                 self.speed += self.agility
                 if self.speed > self.speedMAX:
                     self.speed = self.speedMAX
-            #accelerate left
+            # accelerate left
             if keys[pygame.K_a]:
                 self.speed -= self.agility
                 if self.speed < -self.speedMAX:
                     self.speed = -self.speedMAX
 
-        #jump
+        # jump
         if keys[pygame.K_w] and not self.airbound:
             self.gravity = self.jump_force
             self.airbound = True
@@ -132,8 +136,6 @@ class Player(pygame.sprite.Sprite):
             else:
                 self.motion = Motion.IDLE
 
-
-
     def move(self):
         self.rect.x += self.speed
 
@@ -160,21 +162,19 @@ class Player(pygame.sprite.Sprite):
             if not horizontally:
                 self.rect.x += self.speed
 
-            self.rect.y -= self.gravity
-            vertically = False
-            for col in colliders:
-                if not pygame.sprite.collide_rect(self, col):
-                    vertically = True
-                    self.airbound = False
-                    self.gravity = 0
-                    if self.rect.y < col.y:
-                        self.rect.y = col.y - self.height
-                    else:
-                        self.rect.y = col.y + col.height
-            if not vertically:
-                self.rect.y += self.gravity
-
-
+                self.rect.y -= self.gravity
+                vertically = False
+                for col in colliders:
+                    if not pygame.sprite.collide_rect(self, col):
+                        vertically = True
+                        self.gravity = 0
+                        if self.rect.y < col.y:
+                            self.airbound = False
+                            self.rect.y = col.y - self.height
+                        else:
+                            self.rect.y = col.y + col.height
+                if not vertically:
+                    self.rect.y += self.gravity
 
     def animate(self):
 
