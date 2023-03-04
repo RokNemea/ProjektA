@@ -1,6 +1,6 @@
 import pygame
 from System.Load_Screen import pause_screen
-from projectA.Entities.Player import Player
+from Entities.Player import Player
 from Entities.Obstacle import Obstacle
 
 pygame.init()
@@ -15,10 +15,11 @@ title_surface = title.render('Project A: Secret of the Names', False, 'Red')
 sky = pygame.image.load('images/sky.png').convert_alpha()
 sky = pygame.transform.scale(sky, (1920, 900))
 
-player = pygame.sprite.GroupSingle()
-player.add(Player(1))
-
 obstacles = pygame.sprite.Group()
+player = pygame.sprite.GroupSingle()
+player1 = Player(1, obstacles)
+player.add(player1)
+
 obstacles.add(Obstacle("dirt", 500, 500, 100, 100))
 obstacles.add(Obstacle("ground", 0, 850, 1920, 230))
 
@@ -33,6 +34,7 @@ while True:
         screen.blit(title_surface, (300, 50))
         player.draw(screen)
         player.update()
+        pygame.draw.rect(screen, (255, 0, 0), player1.rect, 5)
 
         obstacles.draw(screen)
 
