@@ -1,103 +1,152 @@
 import pygame.sprite
-import pygame.sprite
 from .Enums import Motion
+
 
 class Player(pygame.sprite.Sprite):
     def __init__(self, number):
         super().__init__()
 
+        self.gravity = 0
+        self.speed = 0
+        self.speedMAX = 15
+        self.agility = 1
+        self.motion = Motion.IDLE
+        self.motion_index = 0
+        self.height = 128
+        self.width = 128
+        self.jump_force = -20
+        self.airbound = False
+        self.last_direction_right = True
+        self.can_move_airbound = True
 
         player_walk1 = pygame.image.load(f'images/Character{number}/walk1.png').convert_alpha()
-        player_walk1 = pygame.transform.scale(player_walk1, (128, 128))
+        player_walk1 = pygame.transform.scale(player_walk1, (self.width, self.height))
         player_walk2 = pygame.image.load(f'images/Character{number}/walk2.png').convert_alpha()
-        player_walk2 = pygame.transform.scale(player_walk2, (128, 128))
+        player_walk2 = pygame.transform.scale(player_walk2, (self.width, self.height))
         player_walk3 = pygame.image.load(f'images/Character{number}/walk3.png').convert_alpha()
-        player_walk3 = pygame.transform.scale(player_walk3, (128, 128))
+        player_walk3 = pygame.transform.scale(player_walk3, (self.width, self.height))
         player_walk4 = pygame.image.load(f'images/Character{number}/walk4.png').convert_alpha()
-        player_walk4 = pygame.transform.scale(player_walk4, (128, 128))
+        player_walk4 = pygame.transform.scale(player_walk4, (self.width, self.height))
         self.player_walk = [player_walk1, player_walk2, player_walk3, player_walk4]
 
         player_jump1 = pygame.image.load(f'images/Character{number}/jump1.png').convert_alpha()
-        player_jump1 = pygame.transform.scale(player_jump1, (128, 128))
+        player_jump1 = pygame.transform.scale(player_jump1, (self.width, self.height))
         player_jump2 = pygame.image.load(f'images/Character{number}/jump2.png').convert_alpha()
-        player_jump2 = pygame.transform.scale(player_jump2, (128, 128))
+        player_jump2 = pygame.transform.scale(player_jump2, (self.width, self.height))
         player_jump3 = pygame.image.load(f'images/Character{number}/jump3.png').convert_alpha()
-        player_jump3 = pygame.transform.scale(player_jump3, (128, 128))
+        player_jump3 = pygame.transform.scale(player_jump3, (self.width, self.height))
         player_jump4 = pygame.image.load(f'images/Character{number}/jump4.png').convert_alpha()
-        player_jump4 = pygame.transform.scale(player_jump4, (128, 128))
+        player_jump4 = pygame.transform.scale(player_jump4, (self.width, self.height))
         self.player_jump = [player_jump1, player_jump2, player_jump3, player_jump4]
 
-        player_hit1 = pygame.image.load('images/Character/tile031.png').convert_alpha()
-        player_hit1 = pygame.transform.scale(player_hit1, (128, 128))
-        player_hit2 = pygame.image.load('images/Character/tile032.png').convert_alpha()
-        player_hit2 = pygame.transform.scale(player_hit2, (128, 128))
-        self.player_hit = [player_hit1, player_hit2]
+        player_hit1 = pygame.image.load(f'images/Character{number}/hit1.png').convert_alpha()
+        player_hit1 = pygame.transform.scale(player_hit1, (self.width, self.height))
+        player_hit2 = pygame.image.load(f'images/Character{number}/hit2.png').convert_alpha()
+        player_hit2 = pygame.transform.scale(player_hit2, (self.width, self.height))
+        player_hit3 = pygame.image.load(f'images/Character{number}/hit3.png').convert_alpha()
+        player_hit3 = pygame.transform.scale(player_hit3, (self.width, self.height))
+        self.player_hit = [player_hit1, player_hit2, player_hit3]
 
-        player_run1 = pygame.image.load('images/Character/tile037.png').convert_alpha()
-        player_run1 = pygame.transform.scale(player_run1, (128, 128))
-        player_run2 = pygame.image.load('images/Character/tile038.png').convert_alpha()
-        player_run2 = pygame.transform.scale(player_run2, (128, 128))
-        player_run3 = pygame.image.load('images/Character/tile039.png').convert_alpha()
-        player_run3 = pygame.transform.scale(player_run3, (128, 128))
-        player_run4 = pygame.image.load('images/Character/tile040.png').convert_alpha()
-        player_run4 = pygame.transform.scale(player_run4, (128, 128))
+        player_run1 = pygame.image.load(f'images/Character{number}/run1.png').convert_alpha()
+        player_run1 = pygame.transform.scale(player_run1, (self.width, self.height))
+        player_run2 = pygame.image.load(f'images/Character{number}/run2.png').convert_alpha()
+        player_run2 = pygame.transform.scale(player_run2, (self.width, self.height))
+        player_run3 = pygame.image.load(f'images/Character{number}/run3.png').convert_alpha()
+        player_run3 = pygame.transform.scale(player_run3, (self.width, self.height))
+        player_run4 = pygame.image.load(f'images/Character{number}/run3.png').convert_alpha()
+        player_run4 = pygame.transform.scale(player_run4, (self.width, self.height))
         self.player_run = [player_run1, player_run2, player_run3, player_run4]
+
+        player_slash1 = pygame.image.load(f'images/Character{number}/slash1.png').convert_alpha()
+        player_slash1 = pygame.transform.scale(player_slash1, (self.width, self.height))
+        player_slash2 = pygame.image.load(f'images/Character{number}/slash2.png').convert_alpha()
+        player_slash2 = pygame.transform.scale(player_slash2, (self.width, self.height))
+        player_slash3 = pygame.image.load(f'images/Character{number}/slash3.png').convert_alpha()
+        player_slash3 = pygame.transform.scale(player_slash3, (self.width, self.height))
+        player_slash4 = pygame.image.load(f'images/Character{number}/slash3.png').convert_alpha()
+        player_slash4 = pygame.transform.scale(player_slash4, (self.width, self.height))
+        self.player_slash = [player_slash1, player_slash2, player_slash3, player_slash4]
+
+        player_climb1 = pygame.image.load(f'images/Character{number}/climb1.png').convert_alpha()
+        player_climb1 = pygame.transform.scale(player_climb1, (self.width, self.height))
+        player_climb2 = pygame.image.load(f'images/Character{number}/climb2.png').convert_alpha()
+        player_climb2 = pygame.transform.scale(player_climb2, (self.width, self.height))
+        player_climb3 = pygame.image.load(f'images/Character{number}/climb3.png').convert_alpha()
+        player_climb3 = pygame.transform.scale(player_climb3, (self.width, self.height))
+        player_climb4 = pygame.image.load(f'images/Character{number}/climb3.png').convert_alpha()
+        player_climb4 = pygame.transform.scale(player_climb4, (self.width, self.height))
+        self.player_climb = [player_climb1, player_climb2, player_climb3, player_climb4]
 
         self.image = player_walk1
         self.rect = self.image.get_rect(midbottom=(800, 800))
-        self.gravity = 0
-        self.speed = 0
-        self.speedMAX = 10
-        self.momentum = 0
-        self.motion = Motion.IDLE
-        self.motion_index = 0
 
     def player_input(self):
         keys = pygame.key.get_pressed()
 
+        # airbound if no direction change while airbound allowed
+        if not (keys[pygame.K_a] and keys[pygame.K_d]) and (not self.airbound or self.can_move_airbound):
+            # accelerate right
+            if keys[pygame.K_d]:
+                self.speed += self.agility
+                if self.speed > self.speedMAX:
+                    self.speed = self.speedMAX
+            #accelerate left
+            if keys[pygame.K_a]:
+                self.speed -= self.agility
+                if self.speed < -self.speedMAX:
+                    self.speed = -self.speedMAX
+
+        #jump
         if keys[pygame.K_w] and self.rect.bottom >= 850:
-            if self.speed >= 0:
+            self.gravity = self.jump_force
+            self.airbound = True
+
+        # airbound if no direction change while airbound allowed
+        if not keys[pygame.K_d] and not keys[pygame.K_a] and (not self.airbound or self.can_move_airbound):
+            if abs(self.speed) <= self.agility:
+                self.speed = 0
+            else:
+                if self.speed < 0:
+                    self.speed += self.agility
+                elif self.speed > 0:
+                    self.speed -= self.agility
+
+        # determine movement for animation, update last Direction
+        if self.airbound:
+            if self.speed > 0 or (self.speed == 0 and self.last_direction_right):
                 self.motion = Motion.JUMP_RIGHT
-                self.motion_index = 0
+                self.last_direction_right = True
             else:
                 self.motion = Motion.JUMP_LEFT
-                self.motion_index = 0
-            self.gravity = -20
-
-        if keys[pygame.K_d]:
-            if self.motion == Motion.JUMP_LEFT:
-                self.motion = Motion.JUMP_RIGHT
-                self.motion_index = 0
-            elif self.motion == Motion.WALK_LEFT or self.motion == Motion.IDLE:
+                self.last_direction_right = False
+        else:
+            if self.speed > 0:
                 self.motion = Motion.WALK_RIGHT
-                self.motion_index = 0
-            if self.speed < self.speedMAX:
-                self.speed += 10
-
-        if keys[pygame.K_a]:
-            if self.motion == Motion.JUMP_RIGHT:
-                self.motion = Motion.JUMP_LEFT
-                self.motion_index = 0
-            elif self.motion == Motion.WALK_RIGHT or self.motion == Motion.IDLE:
+                self.last_direction_right = True
+            elif self.speed < 0:
                 self.motion = Motion.WALK_LEFT
-                self.motion_index = 0
-            if self.speed > -self.speedMAX:
-                self.speed -= 10
+                self.last_direction_right = False
+            else:
+                self.motion = Motion.IDLE
 
     def move(self):
         self.rect.x += self.speed
-        self.speed = 0
 
     def apply_gravity(self):
         self.gravity += 1
         self.rect.y += self.gravity
         if self.rect.bottom >= 850:
             self.rect.bottom = 850
-            self.motion = Motion.IDLE
-
+            self.airbound = False
 
     def animate(self):
-        if self.motion == Motion.JUMP_RIGHT:
+
+        if self.motion == Motion.IDLE:
+            if self.last_direction_right:
+                self.image = self.player_walk[0]
+            else:
+                self.image = pygame.transform.flip(self.player_walk[0], True, False)
+        elif self.motion == Motion.JUMP_RIGHT:
             self.motion_index += 0.1
             self.image = self.player_jump[int(self.motion_index)]
             if self.motion_index >= 3:
@@ -117,8 +166,6 @@ class Player(pygame.sprite.Sprite):
             self.image = pygame.transform.flip(self.player_walk[int(self.motion_index)], True, False)
             if self.motion_index >= 3:
                 self.motion_index = 0
-
-
 
     def update(self):
         self.player_input()
