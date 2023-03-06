@@ -3,9 +3,10 @@ from System.Load_Screen import pause_screen
 from Entities.Player import Player
 from Entities.Obstacle import Obstacle
 from pygame.locals import *
+from System.main_game import main_game
 
 pygame.init()
-screen = pygame.display.set_mode((1920, 1080))
+window = pygame.display.set_mode((1920, 1080))
 pygame.display.set_caption('Project A: Secret of the Names')
 clock = pygame.time.Clock()
 game_running = True
@@ -35,6 +36,7 @@ with open('maps/map1.txt', 'r') as mapfile:
             x += 50
         y += 50
 
+main_game(window, pygame)
 while True:
     pause_screen()
     while game_running:
