@@ -147,9 +147,9 @@ class Player(pygame.sprite.Sprite):
         # determine any collision, adapt movement accordingly
         colliders = pygame.sprite.spritecollide(self, self.obstacles, False)
         if len(colliders) > 0:
-            print("COLLISION!")
             self.rect.x -= self.speed
             horizontally = False
+            vertically = False
             for col in colliders:
                 # check if horizontally collided
                 if not pygame.sprite.collide_rect(self, col):
@@ -159,11 +159,19 @@ class Player(pygame.sprite.Sprite):
                         self.rect.x = col.x - self.width
                     else:
                         self.rect.x = col.x + col.width
+                """
+                if pygame.sprite.collide_rect(self, col):
+                    self.gravity = 0
+                    if self.rect.y < col.y:
+                        self.airbound = False
+                        self.rect.y = col.y - self.height
+                    else:
+                        self.rect.y = col.y + col.height
+                """
             if not horizontally:
                 self.rect.x += self.speed
 
                 self.rect.y -= self.gravity
-                vertically = False
                 for col in colliders:
                     if not pygame.sprite.collide_rect(self, col):
                         vertically = True
@@ -207,6 +215,5 @@ class Player(pygame.sprite.Sprite):
     def update(self):
         self.player_input()
         self.animate()
-        print(self.motion)
         self.apply_gravity()
         self.move()

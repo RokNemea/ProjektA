@@ -5,6 +5,7 @@ class Obstacle(pygame.sprite.Sprite):
     def __init__(self, otype, x, y, width, height):
         super().__init__()
 
+        self.collidable = True
         self.x = x
         self.y = y
         self.height = height

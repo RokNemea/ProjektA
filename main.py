@@ -14,16 +14,26 @@ title = pygame.font.Font('font/Pixeltype.ttf', 50)
 title_surface = title.render('Project A: Secret of the Names', False, 'Red')
 
 sky = pygame.image.load('images/sky.png').convert_alpha()
-sky = pygame.transform.scale(sky, (1920, 900))
+sky = pygame.transform.scale(sky, (1920, 1080))
 
 obstacles = pygame.sprite.Group()
 player = pygame.sprite.GroupSingle()
 player1 = Player(1, obstacles)
 player.add(player1)
 
-obstacles.add(Obstacle("dirt", 500, 500, 100, 100))
-obstacles.add(Obstacle("dirt", 600, 400, 100, 100))
-obstacles.add(Obstacle("ground", 0, 850, 1920, 230))
+with open('maps/map1.txt', 'r') as mapfile:
+    y = 0
+    for line in mapfile:
+        x = 0
+        for symbol in line:
+            if symbol == "S":
+                obstacles.add(Obstacle("stone", x, y, 50, 50))
+            elif symbol == "D":
+                obstacles.add(Obstacle("dirt", x, y, 50, 50))
+            elif symbol == "G":
+                obstacles.add(Obstacle("grass", x, y, 50, 50))
+            x += 50
+        y += 50
 
 while True:
     pause_screen()
