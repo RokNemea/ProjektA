@@ -1,9 +1,25 @@
 import pygame
-from System.main_game import main_game
+import System.main_Menu
+import System.pause_Screen
+import System.main_Game
+import System.postGame_Summary
 
+'#intializes the ground window and sets the first sceen'
 pygame.init()
 window = pygame.display.set_mode((1920, 1080))
+game_State = 'menu'
 
-main_game(window, pygame)
-
+'#Changes gamesceen depending on the returnvalue of the sceen classes in the System package'
+while True:
+    match game_State:
+        case 'menu':
+            game_State = System.main_Menu.main_menu(window, pygame)
+        case 'pause':
+            game_State = System.pause_Screen.pause_screen(window, pygame)
+        case 'game':
+            game_State = System.main_Game.main_game(window, pygame)
+        case 'postGame':
+            game_State = System.postGame_Summary.postGame_summary(window, pygame)
+        case '':
+            print('No returnvalue of a scene')
 

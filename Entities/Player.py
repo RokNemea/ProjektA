@@ -212,6 +212,10 @@ class Player(pygame.sprite.Sprite):
             if self.motion_index >= 3:
                 self.motion_index = 0
 
+    def set_position(self, x, y):
+        self.rect.x = x
+        self.rect.y = y
+
     def update(self):
         self.player_input()
         self.animate()
