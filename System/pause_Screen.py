@@ -12,7 +12,6 @@ manager = pygame_gui.UIManager((1920, 1080))
 
 clock = pygame.time.Clock()
 
-background_image = pygame.image.load('images/System/loadscreen_background.png')
 
 resume_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((penta.p1x, penta.p1y), (100, 50)),
                                              text='Resume',
@@ -34,7 +33,7 @@ difficulty_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((pent
 def pause_screen(screen, pgame):
     returnvalue = ''
     pausing = True
-    background = pgame.image.save(screen, 'System/temporary/background.png')
+    pgame.image.save(screen, 'System/temporary/background.png')
     background_colour = pygame.Surface((1920, 1080))
     background_colour.fill([170, 170, 170])
     background_colour.set_alpha(5)
