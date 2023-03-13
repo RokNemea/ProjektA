@@ -179,11 +179,8 @@ def main_game(screen, pgame, mapId, renderDistance):
     return returnvalue
 
 
-
-
-
-
 ######################################################
+
 """
 
 def main_game(screen, pgame):
