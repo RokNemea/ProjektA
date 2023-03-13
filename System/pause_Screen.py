@@ -33,14 +33,11 @@ difficulty_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((pent
                                                  text='Difficulty',
                                                  manager=manager)
 
-allbuttons = (resume_button, quit_button, stats_button, options_button, difficulty_button)
 
 
 def pause_screen(screen, pgame):
     returnvalue = ''
     pausing = True
-    for button in allbuttons:
-        print(button.text)
     while pausing:
         for event in pgame.event.get():
             if event.type == pgame.KEYDOWN:
@@ -61,8 +58,6 @@ def pause_screen(screen, pgame):
                     pausing = not pausing
                     returnvalue = 'menu'
                 if event.ui_element == options_button:
-                    for button in allbuttons:
-                        button.hide()
                     next_screen = System.options_Screen.option_menu(screen, pgame)
                     if next_screen == 'menu':
                         pausing = not pausing

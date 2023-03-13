@@ -1,4 +1,5 @@
 import pygame.sprite
+from pygame.locals import *
 
 
 class Obstacle(pygame.sprite.Sprite):
@@ -10,6 +11,19 @@ class Obstacle(pygame.sprite.Sprite):
         self.y = y
         self.height = height
         self.width = width
-        self.image = pygame.image.load(f'images/Textures/{otype}.png').convert_alpha()
-        self.image = pygame.transform.scale(self.image, (self.width, self.height))
-        self.rect = self.image.get_rect(topleft=(self.x, self.y))
+        self.image = pygame.Surface((self.width, self.height))
+        self.img = pygame.image.load(f'images/Textures/{otype}.png').convert_alpha()
+
+        if self.width > self.height:
+            self.img = pygame.transform.scale(self.img, (self.height, self.height))
+            for i_x in range(0, self.width, self.height):
+                self.image.blit(self.img, (i_x, 0))
+        elif self.width < self.height:
+            self.img = pygame.transform.scale(self.img, (self.width, self.width))
+            for i_y in range(0, self.height, self.width):
+                self.image.blit(self.img, (0, i_y))
+        else:
+            self.img = pygame.transform.scale(self.img, (self.width, self.height))
+            self.image.blit(self.img, (0, 0))
+
+        self.rect = Rect(self.x, self.y, self.width, self.height)
