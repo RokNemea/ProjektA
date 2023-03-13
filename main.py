@@ -3,6 +3,7 @@ import System.main_Menu
 import System.pause_Screen
 import System.main_Game
 import System.postGame_Summary
+import System.options_Screen
 
 '#intializes the ground window and sets the first sceen'
 pygame.init()
@@ -20,6 +21,8 @@ while True:
             game_State = System.main_Game.main_game(window, pygame)
         case 'postGame':
             game_State = System.postGame_Summary.postGame_summary(window, pygame)
+        case 'options':
+            game_State = System.options_Screen.option_menu(window, pygame)
         case '':
             print('No returnvalue of a scene')
 

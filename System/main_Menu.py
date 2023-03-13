@@ -1,5 +1,15 @@
 import pygame
+import pygame_gui
+
 pygame.init()
+
+manager = pygame_gui.UIManager((1920, 1080))
+start_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((350, 275), (100, 50)),
+                                            text='Start',
+                                            manager=manager)
+quit_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((750, 275), (100, 50)),
+                                           text='Quit',
+                                           manager=manager)
 
 
 def main_menu(screen, pgame):
@@ -10,20 +20,30 @@ def main_menu(screen, pgame):
     sky = pgame.image.load('images/sky.png').convert_alpha()
     sky = pgame.transform.scale(sky, (1920, 1080))
 
+    # start_img = pygame.image.load('images/System/buttons/button2_standard.png').convert_alpha()
+    # exit_img = pygame.image.load('images/System/buttons/button2_standard.png').convert_alpha()
+
     while menu_running:
         for event in pgame.event.get():
             if event.type == pgame.QUIT:
                 pgame.quit()
                 exit()
+            if event.type == pygame_gui.UI_BUTTON_PRESSED:
+                if event.ui_element == start_button:
+                    menu_running = False
+                    returnvalue = 'game'
+                if event.ui_element == quit_button:
+                    pgame.quit()
+                    exit()
             keys = pgame.key.get_pressed()
             if keys[pgame.K_RETURN]:
                 returnvalue = 'game'
                 menu_running = not menu_running
+            manager.process_events(event)
 
+        manager.update(30)
         screen.blit(sky, (0, 0))
+        manager.draw_ui(screen)
         pgame.display.update()
-        clock.tick(60)
+        clock.tick(30)
     return returnvalue
-
-
-

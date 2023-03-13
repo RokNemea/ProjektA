@@ -63,9 +63,10 @@ def main_game(screen, pgame):
 
         obstacles.draw(screen)
         if paused:
-            if System.pause_Screen.pause_screen(screen, pgame) == 'menu':
+            next_screen = System.pause_Screen.pause_screen(screen, pgame)
+            if next_screen == 'menu':
                 game_running = False
-                returnvalue = 'menu'
+                returnvalue = next_screen
             else:
                 paused = not paused
 
