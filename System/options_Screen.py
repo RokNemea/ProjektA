@@ -1,9 +1,7 @@
 import pygame
 import pygame_gui
-import io
 
 pygame.init()
-
 manager = pygame_gui.UIManager((1920, 1080))
 
 clock = pygame.time.Clock()
@@ -23,7 +21,7 @@ def option_menu(screen, pgame):
     option_running = True
     returnvalue = ''
 
-    screen.blit(pygame.image.load('System/temporary/background.png'), (0, 0))
+    screen.blit(pygame.image.load('System/temporary/background.jpg'), (0, 0))
 
     while option_running:
         for event in pgame.event.get():

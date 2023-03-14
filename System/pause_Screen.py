@@ -33,7 +33,7 @@ difficulty_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((pent
 def pause_screen(screen, pgame):
     returnvalue = ''
     pausing = True
-    pgame.image.save(screen, 'System/temporary/background.png')
+    pgame.image.save(screen, 'System/temporary/background.jpg')
     background_colour = pygame.Surface((1920, 1080))
     background_colour.fill([170, 170, 170])
     background_colour.set_alpha(5)

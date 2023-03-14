@@ -1,5 +1,6 @@
 import pygame
 import pygame_gui
+from PIL import Image, ImageFont, ImageDraw
 
 pygame.init()
 
@@ -10,6 +11,11 @@ start_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((350, 275)
 quit_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((750, 275), (100, 50)),
                                            text='Quit',
                                            manager=manager)
+
+#image_editable = ImageDraw.Draw(Image.open('images/System/Header/Header_M.png'))
+header_m = pygame.image.load('images/System/Header/Header_M.png')
+game_name = 'Project A: Secret of the Names'
+#image_editable.text((15, 15), game_name, (237, 230, 211))
 
 
 def main_menu(screen, pgame):
@@ -41,6 +47,7 @@ def main_menu(screen, pgame):
                 menu_running = not menu_running
             manager.process_events(event)
 
+        screen.blit(header_m, 0, 0)
         manager.update(30)
         screen.blit(sky, (0, 0))
         manager.draw_ui(screen)
