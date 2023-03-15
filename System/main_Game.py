@@ -1,4 +1,5 @@
 from Entities.Player import Player
+from Entities.Enemies import *
 import System.pause_Screen
 from Entities.Obstacle import Obstacle
 
@@ -13,43 +14,11 @@ class Game:
         sky = self.pgame.image.load('images/sky.png').convert_alpha()
         self.background = self.pgame.transform.scale(sky, (size_x, size_y))
 
-        w, h = self.screen.get_size()
-        print("1:")
-        print(w)
-        print(h)
-
         self.obstacles = self.pgame.sprite.Group()
-        w, h = self.screen.get_size()
-        print("3:")
-        print(w)
-        print(h)
         self.decorations = self.pgame.sprite.Group()
-        w, h = self.screen.get_size()
-        print("3:")
-        print(w)
-        print(h)
-        self.playerGroup = self.pgame.sprite.GroupSingle()
-        w, h = self.screen.get_size()
-        print("4:")
-        print(w)
-        print(h)
-        self.player1 = Player(1, self.obstacles)
-
-        w, h = self.screen.get_size()
-        print("5:")
-        print(w)
-        print(h)
-        self.playerGroup.add(self.player1)
-        w, h = self.screen.get_size()
-        print("6:")
-        print(w)
-        print(h)
+        self.enemyGroup = self.pgame.sprite.Group()
+        enemy_locations = []
         self.renderDistance = renderDistance
-
-        w, h = self.screen.get_size()
-        print("7:")
-        print(w)
-        print(h)
 
         self.game_running = True
         self.paused = False
@@ -59,9 +28,6 @@ class Game:
         self.decoration_list = []
         spawn_x = 0
         spawn_y_bottom = 0
-        w, h = self.screen.get_size()
-        print(w)
-        print(h)
         with open(f'maps/map{mapId}.txt', 'r') as mapfile:
             Array2D = []
             for y in mapfile:
@@ -112,6 +78,9 @@ class Game:
                         spawn_x = (x + 1) * 50
                         spawn_y_bottom = (y + 1) * 50
 
+                    elif Array2D[y][x] == "E":
+                        enemy_locations.append(((x+1)*50, (y+1)*50))
+
                     elif Array2D[y][x] == "S":
                         self.obstacle_list.append(Obstacle("stone", (x + 1) * 50 - 50, (y + 1) * 50 - 50, 50, 50))
                     elif Array2D[y][x] == "s":
@@ -127,10 +96,12 @@ class Game:
                     elif Array2D[y][x] == "g":
                         self.decoration_list.append(Obstacle("grass", (x + 1) * 50 - 50, (y + 1) * 50 - 50, 50, 50))
 
-        self.player1.set_position(spawn_x, spawn_y_bottom - self.player1.height)
-        w, h = self.screen.get_size()
-        print(w)
-        print(h)
+        self.playerGroup = self.pgame.sprite.GroupSingle()
+        self.player1 = Player(self, 2, spawn_x, spawn_y_bottom, 128, 128)
+        self.playerGroup.add(self.player1)
+
+        for enemy in enemy_locations:
+            self.enemyGroup.add(HumanLike(self, 1, enemy[0], enemy[1]))
 
     def run(self):
         while self.game_running:
@@ -158,6 +129,7 @@ class Game:
 
             self.screen.blit(self.background, (0, 0))
             self.playerGroup.update()
+            self.screen.blit(self.player1.image, (960 - self.player1.width/2, 540 - self.player1.height/2))
 
             # only render obstacles and decorations within render distance
             # objects not immediately removed once out of render distance
@@ -196,6 +168,9 @@ class Game:
                 self.screen.blit(obstacle.image, (obstacle.rect.x + x_shift, obstacle.rect.y + y_shift))
             for decoration in self.decorations:
                 self.screen.blit(decoration.image, (decoration.rect.x + x_shift, decoration.rect.y + y_shift))
+
+            for enemy in self.enemyGroup:
+                enemy.update(x_shift, y_shift)
 
             # fps display
             font = self.pgame.font.Font('font/pixeltype.ttf', 50)

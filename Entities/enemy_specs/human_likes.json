@@ -1,0 +1,18 @@
+[
+  {"kind": "1",
+    "width": 200,
+    "height": 200,
+    "hp": 100,
+    "max_speed": 8,
+    "agility": 1,
+    "jump_force": 20
+  },
+  {"kind": "2",
+    "width": 120,
+    "height": 120,
+    "hp": 300,
+    "max_speed": 12,
+    "agility": 0.8,
+    "jump_force": 15
+  }
+]

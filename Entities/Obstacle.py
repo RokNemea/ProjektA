@@ -27,3 +27,4 @@ class Obstacle(pygame.sprite.Sprite):
             self.image.blit(self.img, (0, 0))
 
         self.rect = Rect(self.x, self.y, self.width, self.height)
+        self.mask = pygame.mask.from_surface(self.image)

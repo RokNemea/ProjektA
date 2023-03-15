@@ -1,24 +1,16 @@
-import pygame.sprite
-from .Enums import Motion
-from pygame.locals import *
+from .Movable import *
 
 
-class Player(pygame.sprite.Sprite):
-    def __init__(self, number, obstacles):
-        super().__init__()
+class Player(Movable):
+    def __init__(self, game, number, x, y, width, height):
+        super().__init__(game, x, y)
 
-        self.obstacles = obstacles
-        self.gravity = 0
-        self.speed = 0
         self.speedMAX = 20
         self.agility = 1
-        self.motion = Motion.IDLE
-        self.motion_index = 0
-        self.height = 128
         self.width = 128
+        self.height = 128
         self.jump_force = -30
         self.airbound = False
-        self.last_direction_right = True
         self.can_move_airbound = True
         self.hpMax = 100
         self.hp = self.hpMax
@@ -81,13 +73,18 @@ class Player(pygame.sprite.Sprite):
         player_climb4 = pygame.transform.scale(player_climb4, (self.width, self.height))
         self.player_climb = [player_climb1, player_climb2, player_climb3, player_climb4]
 
-        self.image = pygame.display.set_mode((self.width, self.height))
-        self.rect = self.image.get_rect(topleft=(0, 0))
-        self.change_image(self.player_walk[0])
+        self.image = pygame.Surface([self.width,self.height], pygame.SRCALPHA, 32)
+        self.image = self.image.convert_alpha()
+        self.rect = Rect(x, y-self.height, self.width, self.height)
+        self.drawing(self.player_walk[0])
+        self.mask = pygame.mask.from_surface(self.image)
 
     # draws current frame on the image property, which will be drawn on the screen in the main function
-    def change_image(self, img):
-        self.image.blit(img, (960 - (self.width / 2), 540 - (self.height / 2)))
+    def drawing(self, img):
+        self.image.fill((0, 0, 0, 0))
+        self.image.blit(img, (0, 0))
+        self.mask = pygame.mask.from_surface(self.image)
+        """
         pygame.draw.rect(self.image, (255, 0, 0),
                          Rect(960 - (self.width / 2), 540 - (self.height / 2), self.width, self.height), 5)
         pygame.draw.rect(self.image, (180, 180, 180),
@@ -95,6 +92,7 @@ class Player(pygame.sprite.Sprite):
         pygame.draw.rect(self.image, (255 - 255 * self.hp / self.hpMax, 255 * self.hp / self.hpMax, 0),
                          Rect(960 - (self.width / 2), 540 - (self.height / 2) + 5, self.width * self.hp / self.hpMax,
                               10))
+        """
 
     #
     def player_input(self):
@@ -138,89 +136,50 @@ class Player(pygame.sprite.Sprite):
         # determine movement for animation, update last Direction
         if self.airbound:
             if self.speed > 0 or (self.speed == 0 and self.last_direction_right):
-                self.motion = Motion.JUMP_RIGHT
+                self.animation = Motion.JUMP_RIGHT
                 self.last_direction_right = True
             else:
-                self.motion = Motion.JUMP_LEFT
+                self.animation = Motion.JUMP_LEFT
                 self.last_direction_right = False
         else:
             if self.speed > 0:
-                self.motion = Motion.WALK_RIGHT
+                self.animation = Motion.WALK_RIGHT
                 self.last_direction_right = True
             elif self.speed < 0:
-                self.motion = Motion.WALK_LEFT
+                self.animation = Motion.WALK_LEFT
                 self.last_direction_right = False
             else:
-                self.motion = Motion.IDLE
-
-    def move(self):
-        self.rect.x += self.speed
-
-    def apply_gravity(self):
-        self.gravity += 1
-        self.rect.y += self.gravity
-
-    # determine any collision, adapt movement accordingly
-    def collision_detection(self):
-        colliders = pygame.sprite.spritecollide(self, self.obstacles, False)
-        if len(colliders) > 0:
-            self.rect.x -= self.speed
-            horizontally = False
-            vertically = False
-            horizontal_colliders = []
-            for col in colliders:
-                # check if horizontally collided
-                if not pygame.sprite.collide_rect(self, col):
-                    horizontally = True
-                    horizontal_colliders.append(col)
-                    self.speed = 0
-                    if self.rect.x < col.x:
-                        self.rect.x = col.x - self.width
-                    else:
-                        self.rect.x = col.x + col.width
-            if not horizontally:
-                self.rect.x += self.speed
-
-            self.rect.y -= self.gravity
-            for col in colliders:
-                if not pygame.sprite.collide_rect(self, col) and col not in horizontal_colliders:
-                    vertically = True
-                    self.gravity = 0
-                    if self.rect.y < col.y:
-                        self.airbound = False
-                        self.rect.y = col.y - self.height
-                    else:
-                        self.rect.y = col.y + col.height
-            if not vertically:
-                self.rect.y += self.gravity
+                self.animation = Motion.IDLE
 
     # choose correct image depending on motion and frame
     def animate(self):
-        if self.motion == Motion.IDLE:
+        self.reset_motion_index()
+        if self.animation == Motion.IDLE:
             if self.last_direction_right:
-                self.change_image(self.player_walk[0])
+                self.drawing(self.player_walk[0])
             else:
-                self.change_image(pygame.transform.flip(self.player_walk[0], True, False))
-        elif self.motion == Motion.JUMP_RIGHT:
+                self.drawing(pygame.transform.flip(self.player_walk[0], True, False))
+        elif self.animation == Motion.JUMP_RIGHT:
             self.motion_index += 0.1
-            self.change_image(self.player_jump[int(self.motion_index)])
+            self.drawing(self.player_jump[int(self.motion_index)])
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.motion == Motion.JUMP_LEFT:
+        elif self.animation == Motion.JUMP_LEFT:
             self.motion_index += 0.1
-            self.change_image(pygame.transform.flip(self.player_jump[int(self.motion_index)], True, False))
+            self.drawing(pygame.transform.flip(self.player_jump[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.motion == Motion.WALK_RIGHT:
+        elif self.animation == Motion.WALK_RIGHT:
             self.motion_index += 0.1
-            self.change_image(self.player_walk[int(self.motion_index)])
+            self.drawing(self.player_walk[int(self.motion_index)])
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.motion == Motion.WALK_LEFT:
+        elif self.animation == Motion.WALK_LEFT:
             self.motion_index += 0.1
-            self.change_image(pygame.transform.flip(self.player_walk[int(self.motion_index)], True, False))
+            self.drawing(pygame.transform.flip(self.player_walk[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
+        self.last_animation = self.animation
 
     def set_position(self, x, y):
         self.rect.x = x
