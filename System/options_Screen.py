@@ -1,9 +1,7 @@
 import pygame
 import pygame_gui
-import io
 
 pygame.init()
-
 manager = pygame_gui.UIManager((1920, 1080))
 
 clock = pygame.time.Clock()
@@ -37,7 +35,7 @@ def option_menu(screen, pgame):
                     option_running = False
                     returnvalue = 'game'
             manager.process_events(event)
-        #screen.blit(background_colour, (0, 0))
+        screen.blit(background_colour, (0, 0))
         manager.update(30)
         manager.draw_ui(screen)
         pgame.display.update()
