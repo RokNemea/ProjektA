@@ -26,4 +26,3 @@ while True:
             game_State = System.options_Screen.option_menu(window, pygame)
         case '':
             print('No returnvalue of a scene')
-
