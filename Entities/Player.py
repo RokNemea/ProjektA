@@ -83,16 +83,15 @@ class Player(Movable):
     def drawing(self, img):
         self.image.fill((0, 0, 0, 0))
         self.image.blit(img, (0, 0))
-        self.mask = pygame.mask.from_surface(self.image)
-        """
+        # self.mask = pygame.mask.from_surface(self.image)
         pygame.draw.rect(self.image, (255, 0, 0),
-                         Rect(960 - (self.width / 2), 540 - (self.height / 2), self.width, self.height), 5)
+                         Rect(0, 0, self.width, self.height), 5)
         pygame.draw.rect(self.image, (180, 180, 180),
-                         Rect(960 - (self.width / 2), 540 - (self.height / 2) + 5, self.width, 10))
+                         Rect(0, 5, self.width, 10))
         pygame.draw.rect(self.image, (255 - 255 * self.hp / self.hpMax, 255 * self.hp / self.hpMax, 0),
-                         Rect(960 - (self.width / 2), 540 - (self.height / 2) + 5, self.width * self.hp / self.hpMax,
+                         Rect(0, 5, self.width * self.hp / self.hpMax,
                               10))
-        """
+
 
     #
     def player_input(self):
@@ -128,28 +127,9 @@ class Player(Movable):
                 elif self.speed > 0:
                     self.speed -= self.agility
 
-        self.collision_detection()
         # prevent jump ability when dropped from obstacle
         if self.gravity != 0:
             self.airbound = True
-
-        # determine movement for animation, update last Direction
-        if self.airbound:
-            if self.speed > 0 or (self.speed == 0 and self.last_direction_right):
-                self.animation = Motion.JUMP_RIGHT
-                self.last_direction_right = True
-            else:
-                self.animation = Motion.JUMP_LEFT
-                self.last_direction_right = False
-        else:
-            if self.speed > 0:
-                self.animation = Motion.WALK_RIGHT
-                self.last_direction_right = True
-            elif self.speed < 0:
-                self.animation = Motion.WALK_LEFT
-                self.last_direction_right = False
-            else:
-                self.animation = Motion.IDLE
 
     # choose correct image depending on motion and frame
     def animate(self):
@@ -181,12 +161,33 @@ class Player(Movable):
                 self.motion_index = 0
         self.last_animation = self.animation
 
+    def determine_movement(self):
+        # determine movement for animation, update last Direction
+        if self.airbound:
+            if self.speed > 0 or (self.speed == 0 and self.last_direction_right):
+                self.animation = Motion.JUMP_RIGHT
+                self.last_direction_right = True
+            else:
+                self.animation = Motion.JUMP_LEFT
+                self.last_direction_right = False
+        else:
+            if self.speed > 0:
+                self.animation = Motion.WALK_RIGHT
+                self.last_direction_right = True
+            elif self.speed < 0:
+                self.animation = Motion.WALK_LEFT
+                self.last_direction_right = False
+            else:
+                self.animation = Motion.IDLE
+
     def set_position(self, x, y):
         self.rect.x = x
         self.rect.y = y
 
     def update(self):
         self.player_input()
-        self.animate()
         self.apply_gravity()
         self.move()
+        self.collision_detection()
+        self.determine_movement()
+        self.animate()
