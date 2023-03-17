@@ -1,3 +1,5 @@
+import pygame.transform
+
 from .Movable import *
 
 
@@ -13,8 +15,12 @@ class Enemy(Movable):
     def choose_action(self):
         pass
 
+    def die(self):
+        self.kill()
+
     def perform_action(self):
-        pass
+        if self.hp <= 0:
+            self.die()
 
     def update(self):
         self.choose_action()
@@ -29,6 +35,7 @@ class HumanLike(Enemy):
     def __init__(self, game, kind, x, y):
         super().__init__(game, kind, x, y)
 
+        # load properties
         with open("Entities/enemy_specs/human_likes.json", 'r') as f:
             data = json.load(f)
         for en in data:
@@ -40,7 +47,6 @@ class HumanLike(Enemy):
                 self.max_speed = en.get("max_speed")
                 self.agility = en.get("agility")
                 self.jump_force = en.get("jump_force")
-
 
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
@@ -116,17 +122,23 @@ class HumanLike(Enemy):
             self.drawing(pygame.transform.flip(self.enemy_walk[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
+        elif self.animation == Motion.IDLE:
+            if self.last_direction_right:
+                self.drawing(self.enemy_walk[0])
+            else:
+                self.drawing(pygame.transform.flip(self.enemy_walk[0], True, False))
         self.last_animation = self.animation
 
     def choose_action(self):
+        # follow player around
         if self.game.player1.rect.x < self.rect.x:
             self.motion = Motion.WALK_LEFT
         elif self.game.player1.rect.x > self.rect.x:
             self.motion = Motion.WALK_RIGHT
 
-
-
     def perform_action(self):
+        super(HumanLike, self).perform_action()
+        # move acording to chosen action
         if self.motion == Motion.WALK_RIGHT:
             self.speed += self.agility
             if self.speed > self.max_speed:
@@ -145,8 +157,5 @@ class HumanLike(Enemy):
             self.animation = Motion.WALK_LEFT
             self.last_direction_right = False
         else:
-            if self.last_direction_right:
-                self.animation = Motion.WALK_RIGHT
-            else:
-                self.animation = Motion.WALK_LEFT
+            self.animation = Motion.IDLE
 

@@ -2,7 +2,7 @@
   {
     "number": 1,
     "max_speed": 25,
-    "agility": 1,
+    "agility": 25,
     "height": 100,
     "width": 100,
     "jump_force": 35,
@@ -19,7 +19,4 @@
     "max_hp": 500,
     "can_move_airbound": true
   }
-
-
-
 ]

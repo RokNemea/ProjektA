@@ -7,9 +7,9 @@ class Player(Movable):
     def __init__(self, game, number, x, y):
         super().__init__(game, x, y)
 
+        # load properties
         with open("Entities/player_specs/players.json", 'r') as f:
             data = json.load(f)
-
         for p in data:
             if p.get("number") == number:
                 self.max_speed = p.get("max_speed")
@@ -84,7 +84,9 @@ class Player(Movable):
         self.image = self.image.convert_alpha()
         self.rect = Rect(x, y-self.height, self.width, self.height)
         self.drawing(self.player_walk[0])
-        #self.mask = pygame.mask.from_surface(self.image)
+
+        self.abilities = [[1, 120, 0]]
+
     def player_input(self):
         keys = pygame.key.get_pressed()
 
@@ -106,11 +108,14 @@ class Player(Movable):
             self.gravity = -self.jump_force
             self.airbound = True
 
-        if keys[pygame.K_e]:
-            if self.last_direction_right:
-                self.game.projectiles.add(Projectile(self.game, 1, self.rect.x, self.rect.y, [1, 0]))
-            else:
-                self.game.projectiles.add(Projectile(self.game, 1, self.rect.x, self.rect.y, [-1, 0]))
+        # use no.0 ability by pressing e
+        if keys[pygame.K_e] and self.abilities[0][2] == 0:
+            self.abilities[0][2] = self.abilities[0][1]
+            target_x, target_y = pygame.mouse.get_pos()
+            center_x = self.rect.x + self.width/2
+            center_y = self.rect.y + self.height/2
+            self.game.projectiles.add(Projectile(self.game, self, True, 1, center_x, center_y, [target_x - 960, target_y - 540]))
+
 
         # airbound if no direction change while airbound allowed
         if not keys[pygame.K_d] and not keys[pygame.K_a] and (not self.airbound or self.can_move_airbound):
@@ -121,10 +126,6 @@ class Player(Movable):
                     self.speed += self.agility
                 elif self.speed > 0:
                     self.speed -= self.agility
-
-        # prevent jump ability when dropped from obstacle
-        if self.gravity != 0:
-            self.airbound = True
 
     # choose correct image depending on motion and frame
     def animate(self):
@@ -156,6 +157,14 @@ class Player(Movable):
                 self.motion_index = 0
         self.last_animation = self.animation
 
+        # draw ability icons
+
+
+    def handle_cooldowns(self):
+        for ability in self.abilities:
+            if ability[2] != 0:
+                ability[2] -= 1
+
     def determine_movement(self):
         # determine movement for animation, update last Direction
         if self.airbound:
@@ -180,6 +189,7 @@ class Player(Movable):
         self.rect.y = y
 
     def update(self):
+        self.handle_cooldowns()
         self.player_input()
         self.apply_gravity()
         self.move()

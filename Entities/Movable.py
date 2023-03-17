@@ -33,6 +33,9 @@ class Movable(pygame.sprite.Sprite):
             self.on_right_wall = False
 
     def apply_gravity(self):
+        # prevent jump ability when dropped from obstacle
+        if self.gravity != 0:
+            self.airbound = True
         self.gravity += 1
         self.rect.y += self.gravity
 

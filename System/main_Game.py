@@ -14,6 +14,12 @@ class Game:
         sky = self.pgame.image.load('images/sky.png').convert_alpha()
         self.background = self.pgame.transform.scale(sky, (size_x, size_y))
 
+        ability_border = self.pgame.image.load('images/IngameUI/ability_border.png').convert_alpha()
+        self.ability_border = self.pgame.transform.scale(ability_border, (150, 150))
+
+        fireball_spell_icon = self.pgame.image.load('images/IngameUI/fireball_spell_icon.jpg').convert_alpha()
+        self.fireball_spell_icon = self.pgame.transform.scale(fireball_spell_icon, (150, 150))
+
         self.obstacles = self.pgame.sprite.Group()
         self.decorations = self.pgame.sprite.Group()
         self.enemyGroup = self.pgame.sprite.Group()
@@ -98,7 +104,7 @@ class Game:
                     elif Array2D[y][x] == "g":
                         self.decoration_list.append(Obstacle("grass", (x + 1) * 50 - 50, (y + 1) * 50 - 50, 50, 50))
 
-        self.playerGroup = self.pgame.sprite.GroupSingle()
+        self.playerGroup = self.pgame.sprite.Group()
         self.player1 = Player(self, 2, spawn_x, spawn_y_bottom)
         self.playerGroup.add(self.player1)
 
@@ -177,6 +183,8 @@ class Game:
                 projectile.update()
                 self.screen.blit(projectile.image, (projectile.rect.x + x_shift, projectile.rect.y + y_shift))
 
+            self.draw_ability_icons(self.player1.abilities, 150, 50)
+
             # fps display
             font = self.pgame.font.Font('font/pixeltype.ttf', 50)
             text = font.render(str(round(self.clock.get_fps(), 1)), True, (0, 0, 0))
@@ -190,3 +198,24 @@ class Game:
             self.pgame.display.update()
             self.clock.tick(60)
         return self.returnvalue
+
+    def draw_ability_icons(self, abilities, ui_size, distance):
+        max_x = self.screen.get_width()
+        x_step = distance+ui_size
+        y = self.screen.get_height()-ui_size-(distance/2)
+
+        light_grey = pygame.Surface((ui_size, ui_size), pygame.SRCALPHA)
+        light_grey.fill((255, 0, 0, 100))
+
+        self.screen.blit(self.fireball_spell_icon, (max_x - x_step, y))
+        if self.player1.abilities[0][2] != 0:
+            self.screen.blit(light_grey, (max_x - x_step, y))
+            dark_grey = pygame.Surface((ui_size*(abilities[0][2] / abilities[0][1]), ui_size), pygame.SRCALPHA)
+            dark_grey.fill((80, 80, 80, 210))
+            self.screen.blit(dark_grey, (max_x - x_step, y))
+
+        self.screen.blit(self.ability_border, (max_x - x_step, y))
+
+        self.screen.blit(self.ability_border, (max_x - 2 * x_step, y))
+        self.screen.blit(self.ability_border, (max_x - 3 * x_step, y))
+
