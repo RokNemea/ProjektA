@@ -8,7 +8,6 @@ class Movable(pygame.sprite.Sprite):
     def __init__(self, game, x, y):
         super().__init__()
         self.game = game
-        self.image = game.screen
         self.rect = Rect(0, 0, 0, 0)
         self.width = 0
         self.height = 0
@@ -25,6 +24,9 @@ class Movable(pygame.sprite.Sprite):
 
     def move(self):
         self.rect.x += self.speed
+        if abs(self.speed) > self.agility:
+            self.on_left_wall = False
+            self.on_right_wall = False
         if self.speed > 0:
             self.on_left_wall = False
         elif self.speed < 0:
@@ -37,6 +39,18 @@ class Movable(pygame.sprite.Sprite):
     def reset_motion_index(self):
         if self.animation != self.last_animation:
             self.motion_index = 0
+
+    def drawing(self, img):
+        self.image.fill((0, 0, 0, 0))
+        self.image.blit(img, (0, 0))
+        # self.mask = pygame.mask.from_surface(self.image)
+        pygame.draw.rect(self.image, (255, 0, 0),
+                         Rect(0, 0, self.width, self.height), 5)
+        pygame.draw.rect(self.image, (180, 180, 180),
+                         Rect(0, 5, self.width, 10))
+        pygame.draw.rect(self.image, (255 - 255 * self.hp / self.max_hp, 255 * self.hp / self.max_hp, 0),
+                         Rect(0, 5, self.width * self.hp / self.max_hp,
+                              10))
 
     # determine any collision, adapt movement accordingly
     def collision_detection(self):

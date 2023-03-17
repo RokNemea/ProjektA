@@ -6,11 +6,10 @@ class Enemy(Movable):
         super().__init__(game, x, y)
         self.kind = kind
         self.motion = Motion.IDLE
+        self.max_hp = 0
+        self.hp = 0
 
-    def draw(self, img, x_shift, y_shift):
-        self.image.blit(img, (self.rect.x+x_shift, self.rect.y+y_shift))
-
-    def animate(self, x_shift, y_shift):
+    def animate(self):
         pass
 
     def choose_action(self):
@@ -19,13 +18,13 @@ class Enemy(Movable):
     def perform_action(self):
         pass
 
-    def update(self, x_shift, y_shift):
+    def update(self):
         self.choose_action()
         self.perform_action()
         self.apply_gravity()
         self.move()
         self.collision_detection()
-        self.animate(x_shift, y_shift)
+        self.animate()
 
 
 class HumanLike(Enemy):
@@ -38,10 +37,13 @@ class HumanLike(Enemy):
             if int(en.get("kind")) == self.kind:
                 self.width = en.get("width")
                 self.height = en.get("height")
-                self.hp = en.get("hp")
+                self.max_hp = en.get("hp")
+                self.hp = self.max_hp
                 self.max_speed = en.get("max_speed")
                 self.agility = en.get("agility")
                 self.jump_force = en.get("jump_force")
+                self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
+                self.image = self.image.convert_alpha()
 
         self.rect = Rect(x, y-self.width, self.width, self.height)
 
@@ -103,15 +105,15 @@ class HumanLike(Enemy):
         enemy_climb4 = pygame.transform.scale(enemy_climb4, (self.width, self.height))
         self.enemy_climb = [enemy_climb1, enemy_climb2, enemy_climb3, enemy_climb4]
 
-    def animate(self, x_shift, y_shift):
+    def animate(self):
         self.motion_index += 0.1
         self.reset_motion_index()
         if self.animation == Motion.WALK_RIGHT:
-            self.draw(self.enemy_walk[int(self.motion_index)], x_shift, y_shift)
+            self.drawing(self.enemy_walk[int(self.motion_index)])
             if self.motion_index >= 3:
                 self.motion_index = 0
         elif self.animation == Motion.WALK_LEFT:
-            self.draw(pygame.transform.flip(self.enemy_walk[int(self.motion_index)], True, False), x_shift, y_shift)
+            self.drawing(pygame.transform.flip(self.enemy_walk[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
         self.last_animation = self.animation
@@ -121,6 +123,8 @@ class HumanLike(Enemy):
             self.motion = Motion.WALK_LEFT
         elif self.game.player1.rect.x > self.rect.x:
             self.motion = Motion.WALK_RIGHT
+
+
 
     def perform_action(self):
         if self.motion == Motion.WALK_RIGHT:

@@ -2,19 +2,24 @@ from .Movable import *
 
 
 class Player(Movable):
-    def __init__(self, game, number, x, y, width, height):
+    def __init__(self, game, number, x, y):
         super().__init__(game, x, y)
 
-        self.speedMAX = 20
-        self.agility = 1
-        self.width = 128
-        self.height = 128
-        self.jump_force = -30
-        self.airbound = False
-        self.can_move_airbound = True
-        self.hpMax = 100
-        self.hp = self.hpMax
+        with open("Entities/player_specs/players.json", 'r') as f:
+            data = json.load(f)
 
+        for p in data:
+            if p.get("number") == number:
+                self.max_speed = p.get("max_speed")
+                self.agility = p.get("agility")
+                self.width = p.get("width")
+                self.height = p.get("height")
+                self.jump_force = p.get("jump_force")
+                self.can_move_airbound = p.get("can_move_airbound")
+                self.max_hp = p.get("max_hp")
+
+        self.hp = self.max_hp
+        self.airbound = False
         player_walk1 = pygame.image.load(f'images/Character{number}/walk1.png').convert_alpha()
         player_walk1 = pygame.transform.scale(player_walk1, (self.width, self.height))
         player_walk2 = pygame.image.load(f'images/Character{number}/walk2.png').convert_alpha()
@@ -73,27 +78,11 @@ class Player(Movable):
         player_climb4 = pygame.transform.scale(player_climb4, (self.width, self.height))
         self.player_climb = [player_climb1, player_climb2, player_climb3, player_climb4]
 
-        self.image = pygame.Surface([self.width,self.height], pygame.SRCALPHA, 32)
+        self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
         self.rect = Rect(x, y-self.height, self.width, self.height)
         self.drawing(self.player_walk[0])
-        self.mask = pygame.mask.from_surface(self.image)
-
-    # draws current frame on the image property, which will be drawn on the screen in the main function
-    def drawing(self, img):
-        self.image.fill((0, 0, 0, 0))
-        self.image.blit(img, (0, 0))
-        # self.mask = pygame.mask.from_surface(self.image)
-        pygame.draw.rect(self.image, (255, 0, 0),
-                         Rect(0, 0, self.width, self.height), 5)
-        pygame.draw.rect(self.image, (180, 180, 180),
-                         Rect(0, 5, self.width, 10))
-        pygame.draw.rect(self.image, (255 - 255 * self.hp / self.hpMax, 255 * self.hp / self.hpMax, 0),
-                         Rect(0, 5, self.width * self.hp / self.hpMax,
-                              10))
-
-
-    #
+        #self.mask = pygame.mask.from_surface(self.image)
     def player_input(self):
         keys = pygame.key.get_pressed()
 
@@ -101,20 +90,18 @@ class Player(Movable):
         if not (keys[pygame.K_a] and keys[pygame.K_d]) and (not self.airbound or self.can_move_airbound):
             # accelerate right
             if keys[pygame.K_d]:
-                if self.hp > 0:
-                    self.hp -= 1
                 self.speed += self.agility
-                if self.speed > self.speedMAX:
-                    self.speed = self.speedMAX
+                if self.speed > self.max_speed:
+                    self.speed = self.max_speed
             # accelerate left
             if keys[pygame.K_a]:
                 self.speed -= self.agility
-                if self.speed < -self.speedMAX:
-                    self.speed = -self.speedMAX
+                if self.speed < -self.max_speed:
+                    self.speed = -self.max_speed
 
         # jump
         if keys[pygame.K_w] and not self.airbound:
-            self.gravity = self.jump_force
+            self.gravity = -self.jump_force
             self.airbound = True
 
         # airbound if no direction change while airbound allowed

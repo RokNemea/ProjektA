@@ -97,7 +97,7 @@ class Game:
                         self.decoration_list.append(Obstacle("grass", (x + 1) * 50 - 50, (y + 1) * 50 - 50, 50, 50))
 
         self.playerGroup = self.pgame.sprite.GroupSingle()
-        self.player1 = Player(self, 2, spawn_x, spawn_y_bottom, 128, 128)
+        self.player1 = Player(self, 2, spawn_x, spawn_y_bottom)
         self.playerGroup.add(self.player1)
 
         for enemy in enemy_locations:
@@ -168,9 +168,10 @@ class Game:
                 self.screen.blit(obstacle.image, (obstacle.rect.x + x_shift, obstacle.rect.y + y_shift))
             for decoration in self.decorations:
                 self.screen.blit(decoration.image, (decoration.rect.x + x_shift, decoration.rect.y + y_shift))
-
             for enemy in self.enemyGroup:
-                enemy.update(x_shift, y_shift)
+                enemy.update()
+                self.screen.blit(enemy.image, (enemy.rect.x + x_shift, enemy.rect.y + y_shift))
+
 
             # fps display
             font = self.pgame.font.Font('font/pixeltype.ttf', 50)

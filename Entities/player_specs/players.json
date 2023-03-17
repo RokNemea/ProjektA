@@ -1,0 +1,25 @@
+[
+  {
+    "number": 1,
+    "max_speed": 25,
+    "agility": 1,
+    "height": 100,
+    "width": 100,
+    "jump_force": 35,
+    "max_hp": 100,
+    "can_move_airbound": true
+  },
+  {
+    "number": 2,
+    "max_speed": 20,
+    "agility": 1,
+    "height": 130,
+    "width": 130,
+    "jump_force": 30,
+    "max_hp": 500,
+    "can_move_airbound": true
+  }
+
+
+
+]
