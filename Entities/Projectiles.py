@@ -13,7 +13,7 @@ class Projectile(pygame.sprite.Sprite):
         self.targets = game.enemyGroup
         #self.targets.add(game.player1)
 
-        with open("Entities/projectile_specs/projectiles.json") as file:
+        with open("Entities/projectile_specs/Projectiles.json") as file:
             data = json.load(file)
 
         for p in data:
@@ -33,9 +33,6 @@ class Projectile(pygame.sprite.Sprite):
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
         self.rect = Rect(x, y, self.width, self.height)
-
-        player_walk1 = pygame.image.load(f'images/Character{number}/walk1.png').convert_alpha()
-        self.player_walk1 = pygame.transform.scale(player_walk1, (self.width, self.height))
 
     def animate(self):
         self.image.fill("Red")
