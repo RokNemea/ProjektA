@@ -25,7 +25,7 @@ def draw_bg(screen, pgame):
     bg_width = bg_images[3].get_width()
     speed = 1
     for x in range(50):
-        moon_pos = -x * bg_width + 200 + scroll * speed * 0.1
+        moon_pos = -x ** 1.2 * bg_width + 200 + scroll * speed * 0.1
         screen.blit(bg_images[0], ((x * bg_width), 0))
         screen.blit(bg_images[1], ((moon_pos + 2500), 114.75))
         screen.blit(bg_images[3], ((x * bg_width - scroll * speed * 0.35), 162))
