@@ -20,6 +20,8 @@ class Game:
         enemy_locations = []
         self.renderDistance = renderDistance
 
+        self.projectiles = self.pgame.sprite.Group()
+
         self.game_running = True
         self.paused = False
         self.returnvalue = ''
@@ -171,7 +173,9 @@ class Game:
             for enemy in self.enemyGroup:
                 enemy.update()
                 self.screen.blit(enemy.image, (enemy.rect.x + x_shift, enemy.rect.y + y_shift))
-
+            for projectile in self.projectiles:
+                projectile.update()
+                self.screen.blit(projectile.image, (projectile.rect.x + x_shift, projectile.rect.y + y_shift))
 
             # fps display
             font = self.pgame.font.Font('font/pixeltype.ttf', 50)

@@ -1,3 +1,5 @@
+import pygame
+from .Projectiles import Projectile
 from .Movable import *
 
 
@@ -103,6 +105,12 @@ class Player(Movable):
         if keys[pygame.K_w] and not self.airbound:
             self.gravity = -self.jump_force
             self.airbound = True
+
+        if keys[pygame.K_e]:
+            if self.last_direction_right:
+                self.game.projectiles.add(Projectile(self.game, 1, self.rect.x, self.rect.y, [1, 0]))
+            else:
+                self.game.projectiles.add(Projectile(self.game, 1, self.rect.x, self.rect.y, [-1, 0]))
 
         # airbound if no direction change while airbound allowed
         if not keys[pygame.K_d] and not keys[pygame.K_a] and (not self.airbound or self.can_move_airbound):
