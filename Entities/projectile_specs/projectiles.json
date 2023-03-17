@@ -1,0 +1,13 @@
+[
+  {
+    "number": 1,
+    "speed": 45,
+    "width": 20,
+    "height": 20,
+    "direct_damage": 70,
+    "indirect_damage": 40,
+    "radius": 50
+  }
+
+
+]

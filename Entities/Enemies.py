@@ -6,8 +6,6 @@ class Enemy(Movable):
         super().__init__(game, x, y)
         self.kind = kind
         self.motion = Motion.IDLE
-        self.max_hp = 0
-        self.hp = 0
 
     def animate(self):
         pass
@@ -42,8 +40,10 @@ class HumanLike(Enemy):
                 self.max_speed = en.get("max_speed")
                 self.agility = en.get("agility")
                 self.jump_force = en.get("jump_force")
-                self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
-                self.image = self.image.convert_alpha()
+
+
+        self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
+        self.image = self.image.convert_alpha()
 
         self.rect = Rect(x, y-self.width, self.width, self.height)
 
