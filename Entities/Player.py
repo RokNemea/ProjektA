@@ -17,10 +17,16 @@ class Player(Movable):
                 self.width = p.get("width")
                 self.height = p.get("height")
                 self.jump_force = p.get("jump_force")
-                self.can_move_airbound = p.get("can_move_airbound")
                 self.max_hp = p.get("max_hp")
+                self.max_shield = p.get("max_shield")
+                self.max_mana = p.get("max_mana")
+                self.can_move_airbound = p.get("can_move_airbound")
+                self.op_shield = p.get("op_shield")
+                self.abilities = p.get("abilities")
 
         self.hp = self.max_hp
+        self.shield = self.max_shield
+        self.mana = self.max_mana
         self.airbound = False
         player_walk1 = pygame.image.load(f'images/Characters/Character{number}/walk1.png').convert_alpha()
         player_walk1 = pygame.transform.scale(player_walk1, (self.width, self.height))
@@ -82,10 +88,8 @@ class Player(Movable):
 
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
-        self.rect = Rect(x, y-self.height, self.width, self.height)
+        self.rect = Rect(x, y - self.height, self.width, self.height)
         self.drawing(self.player_walk[0])
-
-        self.abilities = [[1, 120, 0]]
 
     def player_input(self):
         keys = pygame.key.get_pressed()
@@ -112,10 +116,10 @@ class Player(Movable):
         if keys[pygame.K_e] and self.abilities[0][2] == 0:
             self.abilities[0][2] = self.abilities[0][1]
             target_x, target_y = pygame.mouse.get_pos()
-            center_x = self.rect.x + self.width/2
-            center_y = self.rect.y + self.height/2
-            self.game.projectiles.add(Projectile(self.game, self, True, 1, center_x, center_y, [target_x - 960, target_y - 540]))
-
+            center_x = self.rect.x + self.width / 2
+            center_y = self.rect.y + self.height / 2
+            self.game.projectiles.add(
+                Projectile(self.game, self, True, 1, center_x, center_y, [target_x - 960, target_y - 540]))
 
         # airbound if no direction change while airbound allowed
         if not keys[pygame.K_d] and not keys[pygame.K_a] and (not self.airbound or self.can_move_airbound):
@@ -126,6 +130,13 @@ class Player(Movable):
                     self.speed += self.agility
                 elif self.speed > 0:
                     self.speed -= self.agility
+
+    def drawing(self, img):
+        super(Player, self).drawing(img)
+        # display shield
+        pygame.draw.rect(self.image, (180, 180, 180),
+                         Rect(0, 20, self.width, 10))
+        pygame.draw.rect(self.image, (180, 90, 255), Rect(0, 20, self.width * self.shield / self.max_shield, 10))
 
     # choose correct image depending on motion and frame
     def animate(self):
@@ -159,11 +170,32 @@ class Player(Movable):
 
         # draw ability icons
 
-
     def handle_cooldowns(self):
         for ability in self.abilities:
             if ability[2] != 0:
                 ability[2] -= 1
+
+
+
+    def take_damage(self, amount):
+        if self.shield > 0:
+            if self.op_shield:
+                if amount >= self.shield:
+                    self.shield = 0
+                else:
+                    self.shield -= amount
+            else:
+                if amount >= self.shield:
+                    amount -= self.shield
+                    self.shield = 0
+                    self.hp -= amount
+                else:
+                    self.shield -= amount
+        else:
+            if amount >= self.hp:
+                self.hp = 0
+            else:
+                self.hp -= amount
 
     def determine_movement(self):
         # determine movement for animation, update last Direction

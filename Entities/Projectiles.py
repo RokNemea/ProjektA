@@ -1,7 +1,7 @@
 import pygame
 import json
-import math
-from pygame.locals import *
+from help_functions import *
+from .DamageHitbox import DamageHitbox
 
 
 class Projectile(pygame.sprite.Sprite):
@@ -27,16 +27,20 @@ class Projectile(pygame.sprite.Sprite):
                 self.indirect_damage = p.get("indirect_damage")
                 self.radius = p.get("radius")
                 self.range = p.get("range")
-                self.collateral = p.get("collateral")
+                self.pierce = p.get("pierce")
                 self.friendly_fire = p.get("friendly_fire")
 
+        self.targets = pygame.sprite.Group()
+
         if shot_by_player:
-            self.targets = self.game.enemyGroup
+            for enemy in self.game.enemyGroup:
+                self.targets.add(enemy)
             if self.friendly_fire:
                 for player in self.game.playerGroup:
                     self.targets.add(player)
         else:
-            self.targets = self.game.playerGroup
+            for player in self.game.playerGroup:
+                self.targets.add(player)
             if self.friendly_fire:
                 for enemy in self.game.enemyGroup:
                     self.targets.add(enemy)
@@ -60,10 +64,10 @@ class Projectile(pygame.sprite.Sprite):
 
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
-        self.rect = Rect(x-(self.width/2), y-(self.height/2), self.width, self.height)
+        self.rect = Rect(x - (self.width / 2), y - (self.height / 2), self.width, self.height)
 
     def animate(self):
-        self.image.fill((0,0,0,0))
+        self.image.fill((0, 0, 0, 0))
         self.frame += 0.2
         if self.frame >= 3:
             self.frame = 0
@@ -80,6 +84,53 @@ class Projectile(pygame.sprite.Sprite):
         if math.dist(self.start, (self.rect.x, self.rect.y)) > self.range:
             self.kill()
 
+    def blow_up(self, colliders):
+        x = self.rect.x + (self.width / 2)
+        y = self.rect.y + (self.width / 2)
+
+        for collider in colliders:
+            if distance_point_rect((x, y), collider.rect) == -1:
+                print(self.vector)
+                x -= self.vector[0]
+                y -= self.vector[1]
+
+        flying_horizontally = abs(self.vector[0]) >= abs(self.vector[1])
+        explode = False
+        while not explode:
+            last_dist = distance_point_rect((x, y), colliders[0].rect)
+            if flying_horizontally:
+                print("x >= y")
+                if self.vector[0] > 0:
+                    x += 1
+                elif self.vector[0] < 0:
+                    x -= 1
+                y += self.vector[1] / abs(self.vector[0])
+            else:
+                print("x < y")
+                if self.vector[1] > 0:
+                    y += 1
+                elif self.vector[1] < 0:
+                    y -= 1
+                x += self.vector[0] / abs(self.vector[1])
+            new_dist = distance_point_rect((x, y), colliders[0].rect)
+            explode = new_dist >= last_dist
+            for collider in colliders:
+                if distance_point_rect((x, y), collider) == -1:
+                    explode = True
+            print(new_dist)
+            print(last_dist)
+
+        round(x)
+        round(y)
+
+        print("------------------------------")
+
+
+        self.game.damageHitboxes.add(
+            DamageHitbox(self.game, self.number, self, False, True, self.friendly_fire, 120, self.indirect_damage,
+                         (x, y), self.radius))
+        self.kill()
+
     def detect_collision(self, group, deadly):
         colliders = pygame.sprite.spritecollide(self, group, False)
         if len(colliders) > 0:
@@ -87,14 +138,14 @@ class Projectile(pygame.sprite.Sprite):
                 for col in colliders:
                     if col is not self.parent and col not in self.already_hit:
                         self.already_hit.add(col)
-                        if col.hp <= self.direct_damage:
-                            col.hp = 0
-                        else:
-                            col.hp -= self.direct_damage
-            self.kill()
+                        self.pierce -= 1
+                        col.take_damage(self.direct_damage)
+                    if self.pierce <= 0:
+                        self.blow_up([col])
+            else:
+                self.blow_up(colliders)
 
     def update(self):
-        print(self.rect.x)
         self.check_range()
         self.move()
         self.detect_collision(self.targets, True)

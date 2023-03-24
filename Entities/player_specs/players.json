@@ -2,12 +2,18 @@
   {
     "number": 1,
     "max_speed": 25,
-    "agility": 25,
-    "height": 100,
-    "width": 100,
-    "jump_force": 35,
+    "agility": 2,
+    "height": 120,
+    "width": 120,
+    "jump_force": 28,
     "max_hp": 100,
-    "can_move_airbound": true
+    "max_shield": 50,
+    "max_mana": 100,
+    "can_move_airbound": true,
+    "op_shield": true,
+    "abilities": [
+      [1, 500, 0]
+    ]
   },
   {
     "number": 2,
@@ -17,6 +23,12 @@
     "width": 130,
     "jump_force": 30,
     "max_hp": 500,
-    "can_move_airbound": true
+    "max_shield": 80,
+    "max_mana": 100,
+    "can_move_airbound": true,
+    "op_shield": false,
+    "abilities": [
+      [1, 60, 0]
+    ]
   }
 ]

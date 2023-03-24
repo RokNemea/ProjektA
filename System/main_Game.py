@@ -1,3 +1,5 @@
+import pygame.draw
+
 from Entities.Player import Player
 from Entities.Enemies import *
 import System.pause_Screen
@@ -27,6 +29,7 @@ class Game:
         self.renderDistance = renderDistance
 
         self.projectiles = self.pgame.sprite.Group()
+        self.damageHitboxes = self.pgame.sprite.Group()
 
         self.game_running = True
         self.paused = False
@@ -136,7 +139,7 @@ class Game:
                     self.paused = not self.paused
 
             self.screen.blit(self.background, (0, 0))
-            self.playerGroup.update()
+            self.player1.update()
             self.screen.blit(self.player1.image, (960 - self.player1.width/2, 540 - self.player1.height/2))
 
             # only render obstacles and decorations within render distance
@@ -182,6 +185,12 @@ class Game:
             for projectile in self.projectiles:
                 projectile.update()
                 self.screen.blit(projectile.image, (projectile.rect.x + x_shift, projectile.rect.y + y_shift))
+            for damageBox in self.damageHitboxes:
+                damageBox.update()
+                self.screen.blit(damageBox.image, (damageBox.rect.x + x_shift, damageBox.rect.y + y_shift))
+                x = damageBox.center_pos[0] + x_shift
+                y = damageBox.center_pos[1] + y_shift
+                pygame.draw.circle(self.screen, (255, 0, 0), (x, y), 4)
 
             self.draw_ability_icons(self.player1.abilities, 150, 50)
 

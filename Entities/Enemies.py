@@ -51,7 +51,7 @@ class HumanLike(Enemy):
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
 
-        self.rect = Rect(x, y-self.width, self.width, self.height)
+        self.rect = Rect(x, y, self.width, self.height)
 
         enemy_walk1 = pygame.image.load(f'images/Enemies/Enemy{self.kind}/walk1.png').convert_alpha()
         enemy_walk1 = pygame.transform.scale(enemy_walk1, (self.width, self.height))
@@ -130,11 +130,14 @@ class HumanLike(Enemy):
         self.last_animation = self.animation
 
     def choose_action(self):
+        pass
         # follow player around
+        """
         if self.game.player1.rect.x < self.rect.x:
             self.motion = Motion.WALK_LEFT
         elif self.game.player1.rect.x > self.rect.x:
             self.motion = Motion.WALK_RIGHT
+            """
 
     def perform_action(self):
         super(HumanLike, self).perform_action()

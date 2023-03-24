@@ -1,14 +1,14 @@
 [
   {
     "number": 1,
-    "speed": 20,
+    "speed": 60,
     "width": 80,
     "height": 40,
-    "direct_damage": 70,
-    "indirect_damage": 40,
-    "radius": 50,
-    "range": 800,
-    "collateral": false,
-    "friendly_fire": false
+    "direct_damage": 30,
+    "indirect_damage": 60,
+    "radius": 100,
+    "range": 2000,
+    "pierce": 2,
+    "friendly_fire": true
   }
 ]

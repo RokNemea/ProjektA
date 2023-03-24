@@ -8,6 +8,8 @@ class Movable(pygame.sprite.Sprite):
     def __init__(self, game, x, y):
         super().__init__()
         self.game = game
+        self.x = x
+        self.y = y
         self.rect = Rect(0, 0, 0, 0)
         self.width = 0
         self.height = 0
@@ -42,6 +44,12 @@ class Movable(pygame.sprite.Sprite):
     def reset_motion_index(self):
         if self.animation != self.last_animation:
             self.motion_index = 0
+
+    def take_damage(self, amount):
+        if amount >= self.hp:
+            self.hp = 0
+        else:
+            self.hp -= amount
 
     def drawing(self, img):
         self.image.fill((0, 0, 0, 0))
