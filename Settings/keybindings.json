@@ -1,0 +1,11 @@
+{
+  "move_right": ["d", "right"],
+  "move_left": ["a","left"],
+  "jump": ["w","up"],
+  "first_ability": ["1"],
+  "second_ability": ["2"],
+  "third_ability": ["3"],
+  "attack": ["e"],
+  "block": ["q"],
+  "switch_weapon": ["r"]
+}

@@ -9,10 +9,12 @@
     "max_hp": 100,
     "max_shield": 50,
     "max_mana": 100,
+    "mana_refill_speed": 0.1,
     "can_move_airbound": true,
     "op_shield": true,
     "abilities": [
-      [1, 500, 0]
+      [0, 150, 50],
+      [0, 240, 80]
     ]
   },
   {
@@ -24,11 +26,13 @@
     "jump_force": 30,
     "max_hp": 500,
     "max_shield": 80,
-    "max_mana": 100,
+    "max_mana": 500,
+    "mana_refill_speed": 2.5,
     "can_move_airbound": true,
     "op_shield": false,
     "abilities": [
-      [1, 60, 0]
+      [0, 60, 20],
+      [0, 120, 50]
     ]
   }
 ]

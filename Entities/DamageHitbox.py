@@ -4,10 +4,10 @@ from pygame.locals import *
 
 
 class DamageHitbox(pygame.sprite.Sprite):
-    def __init__(self, game, animation_number, parent, damage_parent, shot_by_player, friendly_fire, duration, damage, center_pos, radius):
+    def __init__(self, game, animation, parent, damage_parent, shot_by_player, friendly_fire, duration, damage, center_pos, radius):
         super().__init__()
         self.game = game
-        self.animation_number = animation_number
+        self.animation_number = animation
         self.parent = parent
         self.duration = duration
         self.damage = damage

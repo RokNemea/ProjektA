@@ -58,9 +58,9 @@ class Movable(pygame.sprite.Sprite):
         pygame.draw.rect(self.image, (255, 0, 0),
                          Rect(0, 0, self.width, self.height), 5)
         pygame.draw.rect(self.image, (180, 180, 180),
-                         Rect(0, 5, self.width, 10))
+                         Rect(0, 0, self.width, 10))
         pygame.draw.rect(self.image, (255 - 255 * self.hp / self.max_hp, 255 * self.hp / self.max_hp, 0),
-                         Rect(0, 5, self.width * self.hp / self.max_hp,
+                         Rect(0, 0, self.width * self.hp / self.max_hp,
                               10))
 
     # determine any collision, adapt movement accordingly

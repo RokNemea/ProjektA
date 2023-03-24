@@ -7,3 +7,7 @@ class Motion(Enum):
     WALK_RIGHT = 2
     JUMP_LEFT = 3
     JUMP_RIGHT = 4
+
+
+class Abilities(Enum):
+    fireball = 0
