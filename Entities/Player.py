@@ -246,7 +246,9 @@ class Player(Movable):
     def handle_cooldowns_and_mana(self):
         for ability in self.abilities:
             ability.decrement_cooldown()
-        if self.mana <= self.max_mana - self.mana_refill_speed:
+        if self.mana >= self.max_mana - self.mana_refill_speed:
+            self.mana = self.max_mana
+        else:
             self.mana += self.mana_refill_speed
 
     def determine_movement(self):

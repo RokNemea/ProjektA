@@ -20,7 +20,7 @@
     "indirect_damage": 60,
     "radius": 200,
     "range": 1000,
-    "pierce": 1,
+    "pierce": 2,
     "friendly_fire": false
   }
 ]

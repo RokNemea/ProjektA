@@ -111,7 +111,7 @@ class Game:
         self.playerGroup.add(self.player1)
 
         for ability in self.player1.abilities:
-            ability.icon = pgame.transform.scale(ability.icon, (self.UISize, self.UISize))
+            ability.icon = pgame.transform.scale(ability.icon, (0.9*self.UISize, 0.9*self.UISize))
 
         for enemy in enemy_locations:
             self.enemyGroup.add(HumanLike(self, 1, enemy[0], enemy[1]))
@@ -218,7 +218,7 @@ class Game:
         light_grey.fill((255, 0, 0, 100))
 
         # first ability
-        self.screen.blit(abilities[0].icon, (max_x - x_step, y))
+        self.screen.blit(abilities[0].icon, (max_x - x_step + 0.05 * self.UISize, y + 0.05 * self.UISize))
         if self.player1.abilities[0].cooldown != 0:
             self.screen.blit(light_grey, (max_x - x_step, y))
             dark_grey = pygame.Surface((self.UISize*(abilities[0].cooldown / abilities[0].max_cooldown), self.UISize), pygame.SRCALPHA)
@@ -227,7 +227,7 @@ class Game:
         self.screen.blit(self.ability_border, (max_x - x_step, y))
 
         # second ability
-        self.screen.blit(abilities[1].icon, (max_x - 2 * x_step, y))
+        self.screen.blit(abilities[1].icon, ((max_x - 2 * x_step) + 0.05 * self.UISize, y + 0.05 * self.UISize))
         if self.player1.abilities[1].cooldown != 0:
             self.screen.blit(light_grey, (max_x - 2 * x_step, y))
             dark_grey = pygame.Surface((self.UISize*(abilities[1].cooldown / abilities[1].max_cooldown), self.UISize), pygame.SRCALPHA)
@@ -236,5 +236,12 @@ class Game:
         self.screen.blit(self.ability_border, (max_x - 2 * x_step, y))
 
         # third ability
+        self.screen.blit(abilities[2].icon, ((max_x - 3 * x_step) + 0.05 * self.UISize, y + 0.05 * self.UISize))
+        if self.player1.abilities[2].cooldown != 0:
+            self.screen.blit(light_grey, (max_x - 3 * x_step, y))
+            dark_grey = pygame.Surface((self.UISize * (abilities[2].cooldown / abilities[2].max_cooldown), self.UISize),
+                                       pygame.SRCALPHA)
+            dark_grey.fill((80, 80, 80, 210))
+            self.screen.blit(dark_grey, (max_x - 3 * x_step, y))
         self.screen.blit(self.ability_border, (max_x - 3 * x_step, y))
 
