@@ -1,5 +1,3 @@
-import pygame.draw
-
 from Entities.Player import Player
 from Entities.Weapon import Weapon
 from Entities.Enemies import *
@@ -23,6 +21,9 @@ class Game:
         enemy_locations = []
         self.renderDistance = renderDistance
         self.UISize = UISize
+
+        ability_border = self.pgame.image.load('images/IngameUI/ability_border.png').convert_alpha()
+        self.ability_border = self.pgame.transform.scale(ability_border, (self.UISize, self.UISize))
 
         ability_border = self.pgame.image.load('images/IngameUI/ability_border.png').convert_alpha()
         self.ability_border = self.pgame.transform.scale(ability_border, (self.UISize, self.UISize))

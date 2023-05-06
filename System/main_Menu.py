@@ -84,14 +84,10 @@ def main_menu(screen, pgame):
             if event.type == pygame_gui.UI_BUTTON_PRESSED:
                 if event.ui_element == start_button:
                     menu_running = False
-                    returnvalue = 'game'
+                    returnvalue = 'level_selection'
                 if event.ui_element == quit_button:
                     pgame.quit()
                     exit()
-            keys = pgame.key.get_pressed()
-            if keys[pgame.K_RETURN]:
-                returnvalue = 'game'
-                menu_running = not menu_running
             manager.process_events(event)
         manager.update(30)
         screen.blit(header_m, (0, 0))
