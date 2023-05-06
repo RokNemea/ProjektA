@@ -1886,18 +1886,18 @@ class LayerInstance:
 
 
 class LevelBackgroundPosition:
-    """Level background image position info"""
+    """Level mainmenu_background image position info"""
     """An array of 4 float values describing the cropped sub-rectangle of the displayed
-    background image. This cropping happens when original is larger than the level bounds.
+    mainmenu_background image. This cropping happens when original is larger than the level bounds.
     Array format: `[ cropX, cropY, cropWidth, cropHeight ]`
     """
     crop_rect: List[float]
-    """An array containing the `[scaleX,scaleY]` values of the **cropped** background image,
+    """An array containing the `[scaleX,scaleY]` values of the **cropped** mainmenu_background image,
     depending on `bgPos` option.
     """
     scale: List[float]
     """An array containing the `[x,y]` pixel coordinates of the top-left corner of the
-    **cropped** background image, depending on `bgPos` option.
+    **cropped** mainmenu_background image, depending on `bgPos` option.
     """
     top_left_px: List[int]
 
@@ -1979,14 +1979,14 @@ class Level:
     automatically used here if its value is `null`)
     """
     bg_color: str
-    """Position informations of the background image, if there is one."""
+    """Position informations of the mainmenu_background image, if there is one."""
     bg_pos: Optional[LevelBackgroundPosition]
     """An array listing all other levels touching this one on the world map.<br/>  Only relevant
     for world layouts where level spatial positioning is manual (ie. GridVania, Free). For
     Horizontal and Vertical layouts, this array is always empty.
     """
     neighbours: List[NeighbourLevel]
-    """The "guessed" color for this level in the editor, decided using either the background
+    """The "guessed" color for this level in the editor, decided using either the mainmenu_background
     color or an existing custom field.
     """
     smart_color: str
@@ -1998,12 +1998,12 @@ class Level:
     bg_pivot_x: float
     """Background image Y pivot (0-1)"""
     bg_pivot_y: float
-    """An enum defining the way the background image (if any) is positioned on the level. See
+    """An enum defining the way the mainmenu_background image (if any) is positioned on the level. See
     `__bgPos` for resulting position info. Possible values: &lt;`null`&gt;, `Unscaled`,
     `Contain`, `Cover`, `CoverDirty`, `Repeat`
     """
     level_bg_pos: Optional[BgPos]
-    """The *optional* relative path to the level background image."""
+    """The *optional* relative path to the level mainmenu_background image."""
     bg_rel_path: Optional[str]
     """This value is not null if the project option "*Save levels separately*" is enabled. In
     this case, this **relative** path points to the level Json file.
@@ -2457,13 +2457,13 @@ class LdtkJSON:
     backup_on_save: bool
     """Target relative path to store backup files"""
     backup_rel_path: Optional[str]
-    """Project background color"""
+    """Project mainmenu_background color"""
     bg_color: str
     """An array of command lines that can be ran manually by the user"""
     custom_commands: List[LdtkCustomCommand]
     """Default grid size for new layers"""
     default_grid_size: int
-    """Default background color of levels"""
+    """Default mainmenu_background color of levels"""
     default_level_bg_color: str
     """**WARNING**: this field will move to the `worlds` array after the "multi-worlds" update.
     It will then be `null`. You can enable the Multi-worlds advanced project option to enable
@@ -2483,7 +2483,7 @@ class LdtkJSON:
     defs: Definitions
     """If the project isn't in MultiWorlds mode, this is the IID of the internal "dummy" World."""
     dummy_world_iid: str
-    """If TRUE, the exported PNGs will include the level background (color or image)."""
+    """If TRUE, the exported PNGs will include the level mainmenu_background (color or image)."""
     export_level_bg: bool
     """**WARNING**: this deprecated value is no longer exported since version 0.9.3  Replaced
     by: `imageExportMode`

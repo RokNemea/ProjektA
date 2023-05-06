@@ -21,7 +21,7 @@ def option_menu(screen, pgame):
     option_running = True
     returnvalue = ''
 
-    screen.blit(pygame.image.load('System/temporary/background.jpg'), (0, 0))
+    screen.blit(pygame.image.load('System/temporary/mainmenu_background.jpg'), (0, 0))
 
     while option_running:
         for event in pgame.event.get():

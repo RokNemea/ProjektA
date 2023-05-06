@@ -38,11 +38,11 @@ def draw_bg(screen, pgame):
 def main_menu(screen, pgame):
     global scroll
     scroll = 0
-    bg_image = pgame.image.load(f"images/System/background/background_1.png").convert_alpha()
+    bg_image = pgame.image.load(f"images/System/mainmenu_background/background_1.png").convert_alpha()
     bg_image = pgame.transform.scale(bg_image, (screen.get_width(), screen.get_height()))
     bg_images.append(bg_image)
     for i in range(2, 8):
-        bg_image = pgame.image.load(f"images/System/background/background_{i}.png").convert_alpha()
+        bg_image = pgame.image.load(f"images/System/mainmenu_background/background_{i}.png").convert_alpha()
         bg_image = pgame.transform.scale(bg_image, (bg_image.get_width() * 6.75, bg_image.get_height() * 6.75))
         bg_images.append(bg_image)
 
