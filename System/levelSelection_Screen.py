@@ -5,10 +5,6 @@ import pygame_gui
 manager = pygame_gui.UIManager((1920, 1080))
 
 clock = pygame.time.Clock()
-
-return_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((350, 275), (100, 50)),
-                                            text='Return',
-                                            manager=manager)
 resume_button = pygame_gui.elements.UIButton(relative_rect=pygame.Rect((550, 275), (100, 50)),
                                              text='Resume',
                                              manager=manager)
@@ -30,8 +26,6 @@ def levelSelection_screen(screen, pgame):
                 pgame.quit()
                 exit()
             if event.type == pygame_gui.UI_BUTTON_PRESSED:
-                if event.ui_element == return_button:
-                    selection_running = not selection_running
                 if event.ui_element == resume_button:
                     selection_running = not selection_running
                     returnvalue = 'game'
