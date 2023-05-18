@@ -1,7 +1,7 @@
 import pygame
 from pygame.locals import *
 
-import projectA.Entities.Enums as Enums
+import Entities.Enums as Enums
 
 
 class Movable(pygame.sprite.Sprite):

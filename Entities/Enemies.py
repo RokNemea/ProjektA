@@ -2,8 +2,8 @@ import pygame.transform
 import json
 from pygame.locals import *
 
-import projectA.Entities.Enums as Enums
-import projectA.Entities.Movable as Movable
+import Entities.Enums as Enums
+import Entities.Movable as Movable
 
 
 class Enemy(Movable.Movable):

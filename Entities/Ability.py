@@ -1,6 +1,6 @@
 import pygame
-import projectA.Entities.Enums as Enums
-import projectA.Entities.Projectiles as Projectiles
+import Entities.Enums as Enums
+import Entities.Projectiles as Projectiles
 
 
 class Ability:

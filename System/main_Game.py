@@ -1,8 +1,8 @@
-from projectA.Entities.Player import Player
-from projectA.Entities.Enemies import *
-import projectA.System.pause_Screen
-from projectA.Entities.Obstacle import Obstacle
-import projectA.maps
+from Entities.Player import Player
+from Entities.Enemies import *
+import System.pause_Screen
+from Entities.Obstacle import Obstacle
+import maps
 
 
 class Game:
@@ -169,7 +169,7 @@ class Game:
                     #self.game_running = False
 
             if self.paused:
-                next_screen = projectA.System.pause_Screen.pause_screen(self.screen, self.pgame)
+                next_screen = System.pause_Screen.pause_screen(self.screen, self.pgame)
                 if next_screen == 'menu':
                     self.game_running = False
                     self.returnvalue = next_screen

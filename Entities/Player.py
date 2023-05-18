@@ -2,10 +2,10 @@ import pygame
 import json
 from pygame.locals import *
 
-import projectA.Entities.Ability as Ability
-import projectA.Entities.Enums as Enums
-import projectA.Entities.Weapon as Weapon
-import projectA.Entities.Movable as Movable
+import Entities.Ability as Ability
+import Entities.Enums as Enums
+import Entities.Weapon as Weapon
+import Entities.Movable as Movable
 
 
 class Player(Movable.Movable):

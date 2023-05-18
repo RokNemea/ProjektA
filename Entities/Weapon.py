@@ -1,5 +1,5 @@
-import projectA.Entities.DamageHitbox as DamageHitbox
-import projectA.Entities.Player as Player
+import Entities.DamageHitbox as DamageHitbox
+import Entities.Player as Player
 class Weapon:
     def __init__(self, game, parent, cooldown, damage, knockback, friendly_fire, hitboxes):
         self.game = game

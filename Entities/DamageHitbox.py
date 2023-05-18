@@ -1,5 +1,5 @@
 import pygame.sprite
-from ..help_functions import *
+from help_functions import *
 from pygame.locals import *
 
 

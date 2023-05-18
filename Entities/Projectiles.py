@@ -1,8 +1,8 @@
 import pygame
 import json
-from ..help_functions import *
+from help_functions import *
 
-import projectA.Entities.DamageHitbox as DamageHitbox
+import Entities.DamageHitbox as DamageHitbox
 
 
 class Projectile(pygame.sprite.Sprite):
