@@ -6,21 +6,23 @@
     "height": 40,
     "direct_damage": 30,
     "indirect_damage": 20,
+    "knockback": 50,
     "radius": 100,
     "range": 2000,
-    "pierce": 2,
+    "pierce": 1,
     "friendly_fire": true
   },
   {
     "number": 1,
-    "speed": 30,
+    "speed": 10,
     "width": 120,
     "height": 60,
     "direct_damage": 50,
     "indirect_damage": 60,
+    "knockback": 50,
     "radius": 200,
     "range": 1000,
-    "pierce": 2,
+    "pierce": 1,
     "friendly_fire": false
   }
 ]

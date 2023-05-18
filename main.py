@@ -19,7 +19,7 @@ while True:
         case 'pause':
             game_State = System.pause_Screen.pause_screen(window, pygame)
         case 'game':
-            game = System.main_Game.Game(pygame, window, 1920, 1080, 1, 1200, 200)
+            game = System.main_Game.Game(pygame, window, 1920, 1080, 1, 1200, 100, 10)
             game_State = game.run()
         case 'postGame':
             game_State = System.postGame_Summary.postGame_summary(window, pygame)

@@ -1,24 +1,41 @@
 import pygame
-from .Projectiles import Projectile
-from .Ability import *
-from .Weapon import Weapon
-from .Movable import *
+import json
+from pygame.locals import *
+
+import projectA.Entities.Ability as Ability
+import projectA.Entities.Enums as Enums
+import projectA.Entities.Weapon as Weapon
+import projectA.Entities.Movable as Movable
 
 
-class Player(Movable):
+class Player(Movable.Movable):
     def __init__(self, game, number, weapons, x, y):
         super().__init__(game, x, y)
-        self.weapons = weapons
-        self.equipped_weapon = weapons[0]
+
+        # init weapons
+        self.weapons = []
+        with open("Entities/weapon_specs/weapons.json", 'r') as f:
+            weapon_data = json.load(f)
+        data1stW = weapon_data[weapons[0]]
+        self.weapons.append(Weapon.Weapon(game, self, data1stW.get("cooldown"), data1stW.get("damage"), data1stW.get("knockback"), data1stW.get("friendly_fire"), data1stW.get("hitboxes")))
+        data2ndW = weapon_data[weapons[1]]
+        self.weapons.append(Weapon.Weapon(game, self, data2ndW.get("cooldown"), data2ndW.get("damage"), data2ndW.get("knockback"),
+                                   data2ndW.get("friendly_fire"), data2ndW.get("hitboxes")))
+        self.equipped_weapon = self.weapons[0]
         ability_list = []
 
         # load properties
         with open("Entities/player_specs/players.json", 'r') as f:
-            data = json.load(f)
-        for p in data:
+            player_data = json.load(f)
+        for p in player_data:
             if p.get("number") == number:
                 self.max_speed = p.get("max_speed")
+                self.max_speed_water = p.get("max_speed_water")
+                self.max_speed_lava = p.get("max_speed_lava")
+                self.max_speed_ladder = p.get("max_speed_ladder")
                 self.agility = p.get("agility")
+                self.agility_water = p.get("agility_water")
+                self.agility_lava = p.get("agility_lava")
                 self.width = p.get("width")
                 self.height = p.get("height")
                 self.jump_force = p.get("jump_force")
@@ -27,18 +44,23 @@ class Player(Movable):
                 self.max_mana = p.get("max_mana")
                 self.mana_refill_speed = p.get("mana_refill_speed")
                 self.can_move_airbound = p.get("can_move_airbound")
+                self.max_oxygen = p.get("oxygen")
+                self.oxygen_refill_speed = p.get("oxygen_refill_speed")
+                self.lava_resistance = p.get("lava_resistance")
                 self.op_shield = p.get("op_shield")
                 ability_list = p.get("abilities")
 
         self.abilities = []
         for a in ability_list:
-            self.abilities.append(Ability(Abilities(a[0]), self.game, self, a[1], a[2]))
+            self.abilities.append(Ability.Ability(Enums.Abilities(a[0]), self.game, self, a[1], a[2]))
         self.hp = self.max_hp
         self.shield = self.max_shield
         self.mana = self.max_mana
+        self.oxygen = self.max_oxygen
         self.keys_move_right = []
         self.keys_move_left = []
-        self.keys_jump = []
+        self.keys_move_up = []
+        self.keys_move_down = []
         self.keys_first_ability = []
         self.keys_second_ability = []
         self.keys_third_ability = []
@@ -46,6 +68,9 @@ class Player(Movable):
         self.keys_block = []
         self.keys_switch_weapon = []
         self.airbound = False
+        self.counter = 0
+
+        # animation
         player_walk1 = pygame.image.load(f'images/Characters/Character{number}/walk1.png').convert_alpha()
         player_walk1 = pygame.transform.scale(player_walk1, (self.width, self.height))
         player_walk2 = pygame.image.load(f'images/Characters/Character{number}/walk2.png').convert_alpha()
@@ -106,8 +131,12 @@ class Player(Movable):
 
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
-        self.rect = Rect(x, y - self.height, self.width, self.height)
         self.drawing(self.player_walk[0])
+
+        # collision
+        self.rect = Rect(x, y - self.height, self.width, self.height)
+
+        # control
         self.load_keybindings()
 
     #-----------------------------ROUTINE-----------------------------
@@ -115,31 +144,38 @@ class Player(Movable):
     def player_input(self):
         keys = pygame.key.get_pressed()
         pressed = False
-        acc_right = False
-        acc_left = False
 
-        # only move airbound if able to
-        if (not self.airbound) or self.can_move_airbound:
-            # accelerate right
-            for key in self.keys_move_right:
-                if keys[key]:
-                    acc_right = True
-            if acc_right:
-                self.move_right()
-
-            # accelerate left
-            for key in self.keys_move_left:
-                if keys[key]:
-                    acc_left = True
-            if acc_left:
-                self.move_left()
-
-        # jump
-        for key in self.keys_jump:
-            if keys[key] and not self.airbound:
+        # accelerate right
+        for key in self.keys_move_right:
+            if keys[key]:
                 pressed = True
         if pressed:
-            self.jump()
+            self.move_right()
+            pressed = False
+
+        # accelerate left
+        for key in self.keys_move_left:
+            if keys[key]:
+                pressed = True
+        if pressed:
+            self.move_left()
+            pressed = False
+
+        # move_upwards
+        for key in self.keys_move_up:
+            if keys[key]:
+                pressed = True
+        if pressed:
+            self.move_up()
+            pressed = False
+
+        # move_downwards
+        for key in self.keys_move_down:
+            if keys[key]:
+                pressed = True
+        if pressed:
+            print("down")
+            self.move_down()
             pressed = False
 
         # use first ability
@@ -190,58 +226,51 @@ class Player(Movable):
             self.switch_weapon()
             pressed = False
 
-        # airbound if no direction change while airbound allowed
-        if not acc_right and not acc_left and (not self.airbound or self.can_move_airbound):
-            if abs(self.speed) <= self.agility:
-                self.speed = 0
-            else:
-                if self.speed < 0:
-                    self.speed += self.agility
-                elif self.speed > 0:
-                    self.speed -= self.agility
-
     def drawing(self, img):
         super(Player, self).drawing(img)
-        # display shield
-        pygame.draw.rect(self.image, (180, 180, 180),
-                         Rect(0, 10, self.width, 10))
-        pygame.draw.rect(self.image, (0, 0, 255), Rect(0, 10, self.width * self.shield / self.max_shield, 10))
         # display mana
         pygame.draw.rect(self.image, (180, 180, 180),
                          Rect(0, 25, self.width, 10))
-        pygame.draw.rect(self.image, (180, 90, 255), Rect(0, 25, self.width * self.mana / self.max_mana, 10))
+        pygame.draw.rect(self.image, (64, 7, 171), Rect(0, 25, self.width * self.mana / self.max_mana, 10))
+        pygame.draw.rect(self.image, (255, 255, 255), Rect(0, 25, self.width, 10), 1)
 
     # choose correct image depending on motion and frame
     def animate(self):
         self.reset_motion_index()
-        if self.animation == Motion.IDLE:
+        if self.animation == Enums.Motion.IDLE:
             if self.last_direction_right:
                 self.drawing(self.player_walk[0])
             else:
                 self.drawing(pygame.transform.flip(self.player_walk[0], True, False))
-        elif self.animation == Motion.JUMP_RIGHT:
+        elif self.animation == Enums.Motion.JUMP_RIGHT:
             self.motion_index += 0.1
             self.drawing(self.player_jump[int(self.motion_index)])
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.animation == Motion.JUMP_LEFT:
+        elif self.animation == Enums.Motion.JUMP_LEFT:
             self.motion_index += 0.1
             self.drawing(pygame.transform.flip(self.player_jump[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.animation == Motion.WALK_RIGHT:
+        elif self.animation == Enums.Motion.WALK_RIGHT:
             self.motion_index += 0.1
             self.drawing(self.player_walk[int(self.motion_index)])
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.animation == Motion.WALK_LEFT:
+        elif self.animation == Enums.Motion.WALK_LEFT:
             self.motion_index += 0.1
             self.drawing(pygame.transform.flip(self.player_walk[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
-        self.last_animation = self.animation
+        elif self.animation == Enums.Motion.CLIMB:
+            self.motion_index += 0.1
+            if self.gravity == 0:
+                self.motion_index = 0
+            self.drawing(self.player_climb[int(self.motion_index)])
+            if self.motion_index >= 3:
+                self.motion_index = 0
 
-        # draw ability icons
+        self.last_animation = self.animation
 
     def handle_cooldowns_and_mana(self):
         for ability in self.abilities:
@@ -251,52 +280,43 @@ class Player(Movable):
         else:
             self.mana += self.mana_refill_speed
 
+    def execute_Effects(self):
+        if self.in_lava:
+            if self.counter % 30 == 2:
+                self.take_damage(100/self.lava_resistance)
+        if self.in_water or self.in_lava:
+            if self.oxygen == 0:
+                if self.counter % 30 == 2:
+                    self.take_damage(5)
+            else:
+                self.oxygen -= 1
+
+
     def determine_movement(self):
         # determine movement for animation, update last Direction
+        if self.on_ladder:
+            self.animation = Enums.Motion.CLIMB
+            return
         if self.airbound:
             if self.speed > 0 or (self.speed == 0 and self.last_direction_right):
-                self.animation = Motion.JUMP_RIGHT
+                self.animation = Enums.Motion.JUMP_RIGHT
                 self.last_direction_right = True
             else:
-                self.animation = Motion.JUMP_LEFT
+                self.animation = Enums.Motion.JUMP_LEFT
                 self.last_direction_right = False
         else:
             if self.speed > 0:
-                self.animation = Motion.WALK_RIGHT
+                self.animation = Enums.Motion.WALK_RIGHT
                 self.last_direction_right = True
             elif self.speed < 0:
-                self.animation = Motion.WALK_LEFT
+                self.animation = Enums.Motion.WALK_LEFT
                 self.last_direction_right = False
             else:
-                self.animation = Motion.IDLE
+                self.animation = Enums.Motion.IDLE
 
     #--------------------------ROUTINE_END----------------------------
 
     #---------------------------HELPER-------------------------------
-
-    def take_damage(self, amount):
-        if self.shield > 0:
-            if self.op_shield:
-                if amount >= self.shield:
-                    self.shield = 0
-                else:
-                    self.shield -= amount
-            else:
-                if amount >= self.shield:
-                    amount -= self.shield
-                    self.shield = 0
-                    self.hp -= amount
-                else:
-                    self.shield -= amount
-        else:
-            if amount >= self.hp:
-                self.hp = 0
-            else:
-                self.hp -= amount
-
-    def set_position(self, x, y):
-        self.rect.x = x
-        self.rect.y = y
 
     def load_keybindings(self):
         keys = {
@@ -365,8 +385,11 @@ class Player(Movable):
         for symbol in kb.get("move_left"):
             self.keys_move_left.append(keys.get(symbol))
 
-        for symbol in kb.get("jump"):
-            self.keys_jump.append(keys.get(symbol))
+        for symbol in kb.get("move_up"):
+            self.keys_move_up.append(keys.get(symbol))
+
+        for symbol in kb.get("move_down"):
+            self.keys_move_down.append(keys.get(symbol))
 
         for symbol in kb.get("first_ability"):
             self.keys_first_ability.append(keys.get(symbol))
@@ -389,22 +412,8 @@ class Player(Movable):
     #---------------------------HELPER_END-------------------------
 
     ############################ACTIONS############################
-    def move_right(self):
-        self.speed += self.agility
-        if self.speed > self.max_speed:
-            self.speed = self.max_speed
-
-    def move_left(self):
-        self.speed -= self.agility
-        if self.speed < -self.max_speed:
-            self.speed = -self.max_speed
-
-    def jump(self):
-        self.gravity = -self.jump_force
-        self.airbound = True
 
     def first_ability(self):
-        print("first ability")
         self.abilities[0].activate()
 
     def second_ability(self):
@@ -431,7 +440,10 @@ class Player(Movable):
         self.handle_cooldowns_and_mana()
         self.player_input()
         self.apply_gravity()
+        self.equipped_weapon.update()
         self.move()
         self.collision_detection()
+        self.execute_Effects()
         self.determine_movement()
         self.animate()
+        self.counter = (self.counter + 1) % 61

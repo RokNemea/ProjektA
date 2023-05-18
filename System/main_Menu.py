@@ -1,7 +1,5 @@
 import pygame
 import pygame_gui
-from Entities.Player import Player
-from Entities.Obstacle import Obstacle
 
 pygame.init()
 

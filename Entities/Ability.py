@@ -1,6 +1,6 @@
-from .Enums import *
 import pygame
-from .Projectiles import Projectile
+import projectA.Entities.Enums as Enums
+import projectA.Entities.Projectiles as Projectiles
 
 
 class Ability:
@@ -11,7 +11,7 @@ class Ability:
         self.max_cooldown = max_cooldown
         self.cooldown = 0
         self.mana_consumption = mana_consumption
-        self.icon = pygame.image.load(f'images/IngameUI/Abilities/{Abilities(self.kind).name}.jpg').convert_alpha()
+        self.icon = pygame.image.load(f'images/IngameUI/Abilities/{Enums.Abilities(self.kind).name}.jpg').convert_alpha()
 
     def decrement_cooldown(self):
         if self.cooldown > 0:
@@ -22,7 +22,7 @@ class Ability:
             self.parent.mana -= self.mana_consumption
             self.cooldown = self.max_cooldown
             match self.kind:
-                case Abilities.fireball:
+                case Enums.Abilities.fireball:
                     self.fireballAbility()
                 case _:
                     raise Exception
@@ -32,7 +32,7 @@ class Ability:
         center_x = self.parent.rect.x + self.parent.width / 2
         center_y = self.parent.rect.y + self.parent.height / 2
         self.game.projectiles.add(
-            Projectile(self.game, self, True, 1, center_x, center_y, [target_x - 960, target_y - 540]))
+            Projectiles.Projectile(self.game, self.parent, True, 1, center_x, center_y, [target_x - 960, target_y - 540]))
 
 
 

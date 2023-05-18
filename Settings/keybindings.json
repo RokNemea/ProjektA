@@ -1,7 +1,8 @@
 {
   "move_right": ["d", "right"],
   "move_left": ["a","left"],
-  "jump": ["w","up"],
+  "move_up": ["w","up"],
+  "move_down": ["s", "down"],
   "first_ability": ["1"],
   "second_ability": ["2"],
   "third_ability": ["3"],

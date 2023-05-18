@@ -1,19 +1,16 @@
-from Entities.Player import Player
-from Entities.Weapon import Weapon
-from Entities.Enemies import *
-import System.pause_Screen
-from Entities.Obstacle import Obstacle
+from projectA.Entities.Player import Player
+from projectA.Entities.Enemies import *
+import projectA.System.pause_Screen
+from projectA.Entities.Obstacle import Obstacle
+import projectA.maps
 
 
 class Game:
-    def __init__(self, pgame, screen, size_x, size_y, mapId, renderDistance, UISize):
+    def __init__(self, pgame, screen, size_x, size_y, mapId, renderDistance, UISize, scale_factor):
         self.pgame = pgame
         self.screen = screen
         self.pgame.display.set_caption('Project A: Secret of the Names')
         self.clock = self.pgame.time.Clock()
-
-        sky = self.pgame.image.load('images/sky.png').convert_alpha()
-        self.background = self.pgame.transform.scale(sky, (size_x, size_y))
 
         self.obstacles = self.pgame.sprite.Group()
         self.decorations = self.pgame.sprite.Group()
@@ -39,7 +36,10 @@ class Game:
         self.decoration_list = []
         spawn_x = 0
         spawn_y_bottom = 0
+
+        """d
         with open(f'maps/map{mapId}.txt', 'r') as mapfile:
+        
             Array2D = []
             for y in mapfile:
                 Array2D.append(y)
@@ -107,15 +107,50 @@ class Game:
                     elif Array2D[y][x] == "g":
                         self.decoration_list.append(Obstacle("grass", (x + 1) * 50 - 50, (y + 1) * 50 - 50, 50, 50))
 
+        """
+        tileset = pygame.image.load(f"images/Textures/map{mapId}.png")
+        with open("maps/Level_1_001.json", "r") as m:
+            map_data = json.load(m)
+            levels = map_data.get("levels")
+            layerInstances = levels[0].get("layerInstances")
+
+            # load decoration Layer
+            firstLayerAutoLayerTiles = layerInstances[0].get("autoLayerTiles")
+            firstLayerTileSize = layerInstances[0].get("__gridSize")
+            for tile in firstLayerAutoLayerTiles:
+                pos = tile.get("px")
+                flip = tile.get("f")
+                LocationInSrc = tile.get("src")
+                self.decoration_list.append(Obstacle(tileset, pos, 0, LocationInSrc, firstLayerTileSize, firstLayerTileSize, scale_factor, flip))
+
+            # load obstacle Layer
+            GridWith = layerInstances[1].get("__cWid")
+            OTypeIdentifier = layerInstances[1].get("intGridCsv")
+            secondLayerAutoLayerTiles = layerInstances[1].get("autoLayerTiles")
+            secondLayerTileSize = layerInstances[1].get("__gridSize")
+            for tile in secondLayerAutoLayerTiles:
+                pos = tile.get("px")
+                o_type = OTypeIdentifier[int(GridWith * (pos[1] / secondLayerTileSize) + (pos[0] / secondLayerTileSize))]
+                if pos[1] == 64 and pos[0] == 24:
+                    print(o_type)
+                if pos[1] == 64 and pos[0] == 16:
+                    print(o_type)
+                flip = tile.get("f")
+                LocationInSrc = tile.get("src")
+                self.obstacle_list.append(Obstacle(tileset, pos, o_type, LocationInSrc, secondLayerTileSize, secondLayerTileSize, scale_factor, flip))
+
+
         self.playerGroup = self.pgame.sprite.Group()
-        self.player1 = Player(self, 2, [Weapon(self), Weapon(self)], spawn_x, spawn_y_bottom)
+        self.player1 = Player(self, 2, [0, 1], spawn_x, spawn_y_bottom)
         self.playerGroup.add(self.player1)
 
         for ability in self.player1.abilities:
             ability.icon = pgame.transform.scale(ability.icon, (0.9*self.UISize, 0.9*self.UISize))
 
+        enemy_locations.append((500,0))
+
         for enemy in enemy_locations:
-            self.enemyGroup.add(HumanLike(self, 1, enemy[0], enemy[1]))
+            self.enemyGroup.add(HumanLike(self, 2, enemy[0], enemy[1]))
 
     def run(self):
         while self.game_running:
@@ -129,21 +164,20 @@ class Game:
                 if keys[self.pgame.K_BACKSPACE]:
                     self.returnvalue = 'game'
                     self.game_running = False
-                if keys[self.pgame.K_SPACE]:
-                    self.returnvalue = 'postGame'
-                    self.game_running = False
+                #if keys[self.pgame.K_SPACE]:
+                    #self.returnvalue = 'postGame'
+                    #self.game_running = False
 
             if self.paused:
-                next_screen = System.pause_Screen.pause_screen(self.screen, self.pgame)
+                next_screen = projectA.System.pause_Screen.pause_screen(self.screen, self.pgame)
                 if next_screen == 'menu':
                     self.game_running = False
                     self.returnvalue = next_screen
                 else:
                     self.paused = not self.paused
 
-            self.screen.blit(self.background, (0, 0))
             self.player1.update()
-            self.screen.blit(self.player1.image, (960 - self.player1.width/2, 540 - self.player1.height/2))
+
 
             # only render obstacles and decorations within render distance
             # objects not immediately removed once out of render distance
@@ -175,6 +209,9 @@ class Game:
                             and self.player1.rect.x < decoration.x + decoration.width + self.renderDistance:
                         self.decorations.add(decoration)
 
+            # draw background color
+            self.screen.fill(0x171C39)
+
             # camera adjusted drawing of obstacles and decorations
             x_shift = 960 - (self.player1.width / 2) - self.player1.rect.x
             y_shift = 540 - (self.player1.height / 2) - self.player1.rect.y
@@ -195,6 +232,7 @@ class Game:
                 y = damageBox.center_pos[1] + y_shift
                 pygame.draw.circle(self.screen, (255, 0, 0), (x, y), 4)
 
+            self.screen.blit(self.player1.image, (960 - self.player1.width / 2, 540 - self.player1.height / 2))
             self.draw_ability_icons(self.player1.abilities, self.UISize/3)
 
             # fps display

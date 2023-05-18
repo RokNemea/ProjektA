@@ -1,7 +1,8 @@
 import pygame
 import json
-from help_functions import *
-from .DamageHitbox import DamageHitbox
+from ..help_functions import *
+
+import projectA.Entities.DamageHitbox as DamageHitbox
 
 
 class Projectile(pygame.sprite.Sprite):
@@ -17,7 +18,6 @@ class Projectile(pygame.sprite.Sprite):
         # load properties
         with open("Entities/projectile_specs/Projectiles.json") as file:
             data = json.load(file)
-
         for p in data:
             if p.get("number") == self.number:
                 self.speed = p.get("speed")
@@ -25,13 +25,17 @@ class Projectile(pygame.sprite.Sprite):
                 self.height = p.get("height")
                 self.direct_damage = p.get("direct_damage")
                 self.indirect_damage = p.get("indirect_damage")
+                self.knockback = p.get("knockback")
                 self.radius = p.get("radius")
                 self.range = p.get("range")
                 self.pierce = p.get("pierce")
                 self.friendly_fire = p.get("friendly_fire")
 
-        self.targets = pygame.sprite.Group()
 
+        # targeting
+        self.already_directly_hit = set([])
+        self.already_indirectly_hit = set([])
+        self.targets = pygame.sprite.Group()
         if shot_by_player:
             for enemy in self.game.enemyGroup:
                 self.targets.add(enemy)
@@ -45,13 +49,14 @@ class Projectile(pygame.sprite.Sprite):
                 for enemy in self.game.enemyGroup:
                     self.targets.add(enemy)
 
-        self.already_hit = set([])
-
+        # movement
         d = math.dist([0, 0], vector)
         self.vector = vector
         self.vector[0] = int(vector[0] / d * self.speed)
         self.vector[1] = int(vector[1] / d * self.speed)
 
+
+        # animation
         fly1 = pygame.image.load(f"images/Projectiles/Projectile{self.number}/fly1.png").convert_alpha()
         fly1 = pygame.transform.scale(fly1, (self.width, self.height))
         fly2 = pygame.image.load(f"images/Projectiles/Projectile{self.number}/fly2.png").convert_alpha()
@@ -64,7 +69,17 @@ class Projectile(pygame.sprite.Sprite):
 
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
+
+        # collision
         self.rect = Rect(x - (self.width / 2), y - (self.height / 2), self.width, self.height)
+
+
+    def enemy_already_hit(self, victim):
+        print("tested")
+        if victim not in self.already_indirectly_hit:
+            self.already_indirectly_hit.add(victim)
+            return True
+        return False
 
     def animate(self):
         self.image.fill((0, 0, 0, 0))
@@ -90,7 +105,6 @@ class Projectile(pygame.sprite.Sprite):
 
         for collider in colliders:
             if distance_point_rect((x, y), collider.rect) == -1:
-                print(self.vector)
                 x -= self.vector[0]
                 y -= self.vector[1]
 
@@ -99,14 +113,12 @@ class Projectile(pygame.sprite.Sprite):
         while not explode:
             last_dist = distance_point_rect((x, y), colliders[0].rect)
             if flying_horizontally:
-                print("x >= y")
                 if self.vector[0] > 0:
                     x += 1
                 elif self.vector[0] < 0:
                     x -= 1
                 y += self.vector[1] / abs(self.vector[0])
             else:
-                print("x < y")
                 if self.vector[1] > 0:
                     y += 1
                 elif self.vector[1] < 0:
@@ -117,18 +129,12 @@ class Projectile(pygame.sprite.Sprite):
             for collider in colliders:
                 if distance_point_rect((x, y), collider) == -1:
                     explode = True
-            print(new_dist)
-            print(last_dist)
 
-        round(x)
-        round(y)
-
-        print("------------------------------")
-
-
+        x = round(x)
+        y = round(y)
         self.game.damageHitboxes.add(
-            DamageHitbox(self.game, self.number, self, False, True, self.friendly_fire, 120, self.indirect_damage,
-                         (x, y), self.radius))
+            DamageHitbox.DamageHitbox(self.game, self.number, self, False, True, self.friendly_fire, 120, self.indirect_damage,
+                         (x, y), self.radius, self.knockback))
         self.kill()
 
     def detect_collision(self, group, deadly):
@@ -136,8 +142,8 @@ class Projectile(pygame.sprite.Sprite):
         if len(colliders) > 0:
             if deadly:
                 for col in colliders:
-                    if col is not self.parent and col not in self.already_hit:
-                        self.already_hit.add(col)
+                    if col is not self.parent and col not in self.already_directly_hit:
+                        self.already_directly_hit.add(col)
                         self.pierce -= 1
                         col.take_damage(self.direct_damage)
                     if self.pierce <= 0:

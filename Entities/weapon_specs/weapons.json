@@ -1,0 +1,110 @@
+[
+  {
+    "number": 0,
+    "cooldown": 40,
+    "damage" : 100,
+    "knockback": 10,
+    "friendly_fire": false,
+    "hitboxes": {
+      "2":
+      {
+        "center_pos": [10, -50],
+        "radius": 15,
+        "duration": 3
+      },
+      "4":
+      {
+        "center_pos": [20, -45],
+        "radius": 15,
+        "duration": 3
+      },
+      "6":
+      {
+        "center_pos": [30, -40],
+        "radius": 15,
+        "duration": 3
+      },
+      "8":
+      {
+        "center_pos": [40, -35],
+        "radius": 15,
+        "duration": 3
+      },
+      "10":
+      {
+        "center_pos": [45, -30],
+        "radius": 15,
+        "duration": 3
+      },
+      "12":
+      {
+        "center_pos": [50, -25],
+        "radius": 15,
+        "duration": 3
+      },
+      "14":
+      {
+        "center_pos": [55, -20],
+        "radius": 15,
+        "duration": 3
+      },
+      "16":
+      {
+        "center_pos": [60, -15],
+        "radius": 15,
+        "duration": 3
+      },
+      "18":
+      {
+        "center_pos": [65, -10],
+        "radius": 15,
+        "duration": 3
+      }
+    }
+  },
+  {
+    "number": 1,
+    "cooldown": 30,
+    "damage" : 100,
+    "knockback": 20,
+    "friendly_fire": false,
+    "hitboxes": {
+      "5":
+      {
+        "center_pos": [50, 50],
+        "radius": 50,
+        "duration": 5
+      },
+      "10":
+      {
+        "center_pos": [45, 45],
+        "radius": 50,
+        "duration":5
+      },
+      "15":
+      {
+        "center_pos": [40, 40],
+        "radius": 50,
+        "duration":5
+      },
+      "20":
+      {
+        "center_pos": [35, 35],
+        "radius": 50,
+        "duration":5
+      },
+      "25":
+      {
+        "center_pos": [30, 30],
+        "radius": 50,
+        "duration":5
+      },
+      "26":
+      {
+        "center_pos": [30, 30],
+        "radius": 500,
+        "duration":20
+      }
+    }
+  }
+]

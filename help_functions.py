@@ -54,3 +54,30 @@ def distance_point_rect(point, rect):
         # y-wise in rectangle | q5
         else:
             return -1
+
+def vector_point_point2d(start, to):
+    x_dist = to[0] - start[0]
+    y_dist = to[1] - start[1]
+    return x_dist, y_dist
+
+def distance_point_point(p1, p2):
+    return math.dist(p1, p2)
+
+def get_vector_length(vector):
+    res = 0
+    for xn in vector:
+        res += xn**2
+    return math.sqrt(res)
+
+def norm_vector(vector):
+    length = get_vector_length(vector)
+    new_vector = list(vector)
+    for i in range(len(new_vector)):
+        new_vector[i] /= length
+    return new_vector
+
+def change_vector_length(vector, length):
+    new_vector = norm_vector(vector)
+    for i in range(len(new_vector)):
+        new_vector[i] *= length
+    return new_vector

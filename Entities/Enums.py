@@ -7,6 +7,12 @@ class Motion(Enum):
     WALK_RIGHT = 2
     JUMP_LEFT = 3
     JUMP_RIGHT = 4
+    CLIMB = 5
+    SWIM = 6
+
+class Effects(Enum):
+    LAVA = 0
+    POISON = 1
 
 
 class Abilities(Enum):

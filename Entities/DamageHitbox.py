@@ -1,10 +1,10 @@
 import pygame.sprite
-from help_functions import *
+from ..help_functions import *
 from pygame.locals import *
 
 
 class DamageHitbox(pygame.sprite.Sprite):
-    def __init__(self, game, animation, parent, damage_parent, shot_by_player, friendly_fire, duration, damage, center_pos, radius):
+    def __init__(self, game, animation, parent, damage_parent_player, shot_by_player, friendly_fire, duration, damage, center_pos, radius, knockback):
         super().__init__()
         self.game = game
         self.animation_number = animation
@@ -13,8 +13,9 @@ class DamageHitbox(pygame.sprite.Sprite):
         self.damage = damage
         self.center_pos = center_pos
         self.radius = radius
+        self.knockback = knockback
+
         self.rect = Rect(center_pos[0] - radius, center_pos[1] - radius, 2 * radius, 2 * radius)
-        self.already_hit = set([])
         self.targets = pygame.sprite.Group()
 
         if shot_by_player:
@@ -24,8 +25,8 @@ class DamageHitbox(pygame.sprite.Sprite):
             if friendly_fire:
                 for player in self.game.playerGroup:
                     # only add parent if damage_parent
-                    if player == self.parent:
-                        if damage_parent:
+                    if player == self.parent.parent:
+                        if damage_parent_player:
                             self.targets.add(player)
                     else:
                         self.targets.add(player)
@@ -38,8 +39,8 @@ class DamageHitbox(pygame.sprite.Sprite):
             if friendly_fire:
                 for enemy in self.game.enemyGroup:
                     # only add parent if damage_parent
-                    if enemy == self.parent:
-                        if damage_parent:
+                    if enemy == self.parent.parent:
+                        if damage_parent_player:
                             self.targets.add(enemy)
                     else:
                         self.targets.add(enemy)
@@ -59,13 +60,13 @@ class DamageHitbox(pygame.sprite.Sprite):
 
     def detect_collision(self):
         colliders = pygame.sprite.spritecollide(self, self.targets, False)
-        if len(colliders) > 0:
-            for col in colliders:
-                if col not in self.already_hit:
-                    if distance_point_rect(self.center_pos, col.rect) <= self.radius:
-                        col.take_damage(self.damage)
-                        # remember hit collider
-                        self.already_hit.add(col)
+        for col in colliders:
+            if distance_point_rect(self.center_pos, col.rect) <= self.radius:
+                diff_vector = vector_point_point2d(self.center_pos, (col.rect.x + (col.width / 2), col.rect.y + (col.height/2)))
+                col.receive_knockback(change_vector_length(diff_vector, self.knockback))
+                if self.parent.enemy_already_hit(col):
+                    col.take_damage(self.damage)
+                    self.targets.remove(col)
 
 
 

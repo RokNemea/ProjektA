@@ -1,13 +1,16 @@
 import pygame.transform
+import json
+from pygame.locals import *
 
-from .Movable import *
+import projectA.Entities.Enums as Enums
+import projectA.Entities.Movable as Movable
 
 
-class Enemy(Movable):
+class Enemy(Movable.Movable):
     def __init__(self, game, kind, x, y):
         super().__init__(game, x, y)
         self.kind = kind
-        self.motion = Motion.IDLE
+        self.motion = Enums.Motion.IDLE
 
     def animate(self):
         pass
@@ -44,10 +47,23 @@ class HumanLike(Enemy):
                 self.height = en.get("height")
                 self.max_hp = en.get("hp")
                 self.hp = self.max_hp
+                self.max_shield = en.get("shield")
+                self.op_shield = en.get("op_shield")
                 self.max_speed = en.get("max_speed")
+                self.max_speed_water = en.get("max_speed_water")
+                self.max_speed_lava = en.get("max_speed_lava")
+                self.max_speed_ladder = en.get("max_speed_ladder")
                 self.agility = en.get("agility")
+                self.agility_water = en.get("agility_water")
+                self.agility_lava = en.get("agility_lava")
+                self.agility_ladder = en.get("agility_ladder")
                 self.jump_force = en.get("jump_force")
+                self.can_move_airbound = en.get("can_move_airbound")
+                self.max_oxygen = en.get("oxygen")
+                self.lava_resistance = en.get("lava_resistance")
 
+        self.shield = self.max_shield
+        self.oxygen = self.max_oxygen
         self.image = pygame.Surface([self.width, self.height], pygame.SRCALPHA, 32)
         self.image = self.image.convert_alpha()
 
@@ -114,15 +130,15 @@ class HumanLike(Enemy):
     def animate(self):
         self.motion_index += 0.1
         self.reset_motion_index()
-        if self.animation == Motion.WALK_RIGHT:
+        if self.animation == Enums.Motion.WALK_RIGHT:
             self.drawing(self.enemy_walk[int(self.motion_index)])
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.animation == Motion.WALK_LEFT:
+        elif self.animation == Enums.Motion.WALK_LEFT:
             self.drawing(pygame.transform.flip(self.enemy_walk[int(self.motion_index)], True, False))
             if self.motion_index >= 3:
                 self.motion_index = 0
-        elif self.animation == Motion.IDLE:
+        elif self.animation == Enums.Motion.IDLE:
             if self.last_direction_right:
                 self.drawing(self.enemy_walk[0])
             else:
@@ -132,33 +148,27 @@ class HumanLike(Enemy):
     def choose_action(self):
         pass
         # follow player around
-        """
-        if self.game.player1.rect.x < self.rect.x:
-            self.motion = Motion.WALK_LEFT
-        elif self.game.player1.rect.x > self.rect.x:
-            self.motion = Motion.WALK_RIGHT
-            """
+        #if self.game.player1.rect.x < self.rect.x:
+            #self.motion = Enums.Motion.WALK_LEFT
+        ##elif self.game.player1.rect.x > self.rect.x:
+            #self.motion = Enums.Motion.WALK_RIGHT
+
 
     def perform_action(self):
         super(HumanLike, self).perform_action()
         # move acording to chosen action
-        if self.motion == Motion.WALK_RIGHT:
-            self.speed += self.agility
-            if self.speed > self.max_speed:
-                self.speed = self.max_speed
-
-        if self.motion == Motion.WALK_LEFT:
-            self.speed -= self.agility
-            if self.speed < -self.max_speed:
-                self.speed = -self.max_speed
+        if self.motion == Enums.Motion.WALK_RIGHT:
+            self.move_right()
+        if self.motion == Enums.Motion.WALK_LEFT:
+            self.move_left()
 
         # determine movement for animation
         if self.speed > 0:
-            self.animation = Motion.WALK_RIGHT
+            self.animation = Enums.Motion.WALK_RIGHT
             self.last_direction_right = True
         elif self.speed < 0:
-            self.animation = Motion.WALK_LEFT
+            self.animation = Enums.Motion.WALK_LEFT
             self.last_direction_right = False
         else:
-            self.animation = Motion.IDLE
+            self.animation = Enums.Motion.IDLE
 
